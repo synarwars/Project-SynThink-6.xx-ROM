@@ -51,6 +51,8 @@ jobs:
           p.write_text(s[:start] + block + s[end:])
           PY
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          # Binder IPC depends on NET; sdm845.config is a minimal non-Android config.
+          scripts/config --file out/.config -e NET -e UNIX -e INET
           # Android 13 IPC: enable the C Binder driver and binderfs for testing.
           scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
           # Enable persistent logging support; no physical RAM address is assigned here.
