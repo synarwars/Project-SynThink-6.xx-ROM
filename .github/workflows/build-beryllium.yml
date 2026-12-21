@@ -57,6 +57,12 @@ jobs:
           scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
           # Enable persistent logging support; no physical RAM address is assigned here.
           scripts/config --file out/.config -e PSTORE -e PSTORE_RAM -e PSTORE_CONSOLE -e PSTORE_PMSG
+          # Android userspace baseline; verify resolved settings in the audit.
+          scripts/config --file out/.config -e CGROUPS -e CGROUP_BPF -e BPF_SYSCALL -e BPF
+          scripts/config --file out/.config -e TMPFS -e TMPFS_XATTR -e TMPFS_POSIX_ACL -e OVERLAY_FS
+          scripts/config --file out/.config -e SECURITY -e SECURITY_NETWORK -e SECURITY_SELINUX
+          scripts/config --file out/.config -e EXT4_FS -e EXT4_FS_SECURITY -e FUSE_FS
+          scripts/config --file out/.config -e MD -e BLK_DEV_DM -e DM_VERITY -e DM_CRYPT -e FS_VERITY
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_ANDROID_BINDER_IPC=y' out/.config
           grep -qx 'CONFIG_ANDROID_BINDERFS=y' out/.config
