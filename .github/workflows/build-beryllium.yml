@@ -65,6 +65,13 @@ jobs:
           scripts/config --file out/.config -e MD -e BLK_DEV_DM -e DM_VERITY -e DM_CRYPT -e FS_VERITY
           # Android userspace syscall filtering and file-based encryption.
           scripts/config --file out/.config -e SECCOMP -e SECCOMP_FILTER -e FS_ENCRYPTION
+          # Request upstream Qualcomm platform drivers for the next test build.
+          # Kconfig may drop symbols with unmet dependencies; audit the resolved config.
+          scripts/config --file out/.config -e SCSI -e BLK_DEV_SD -e SCSI_UFSHCD -e SCSI_UFSHCD_PLATFORM -e SCSI_UFS_QCOM
+          scripts/config --file out/.config -e MMC -e MMC_BLOCK -e MMC_SDHCI -e MMC_SDHCI_PLTFM -e MMC_SDHCI_MSM
+          scripts/config --file out/.config -e QCOM_SCM -e QCOM_COMMAND_DB -e QCOM_RPMH -e QCOM_RPMHPD -e REGULATOR_QCOM_RPMH
+          scripts/config --file out/.config -e REMOTEPROC -e QCOM_Q6V5_PAS -e RPMSG -e RPMSG_QCOM_GLINK_SMEM
+          scripts/config --file out/.config -e DRM_MSM -e SPI -e INPUT_TOUCHSCREEN
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_ANDROID_BINDER_IPC=y' out/.config
           grep -qx 'CONFIG_ANDROID_BINDERFS=y' out/.config
