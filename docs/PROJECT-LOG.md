@@ -109,3 +109,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - ccache: 230/2136 cacheable calls hit (10.77%); cache saved.
 - Commit 8b9eb2b adds required baseline gates after olddefconfig. Next CI must verify these gates.
 - Still pending: actual vendor interfaces, board mapping, safe reserved memory and boot image integration. No flashable image or successful boot confirmed.
+
+## 6.18: reserved-memory audit
+- Run 50919361960 succeeded, SELinux and Android baseline enabled. Cache hit 10.77%.
+- Added mandatory post-olddefconfig checks for cgroups, BPF, storage, DM verity, audit and SELinux (8b9eb2b).
+- Added CI audit of fixed reserved-memory ranges for each compiled DTB, reporting overlaps and nodes without fixed reg. It does not establish hardware safety or compare against vendor memory maps. Check next run.
+- No new ramoops reservation, board IDs or boot image added. Vendor ABI and board mapping remain unverified; artifact is not flashable.
