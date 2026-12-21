@@ -1,0 +1,28 @@
+name: Import kernel 6.18 source
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/import-kernel-6.18.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Import upstream source into dedicated branch
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEST: ${{ github.repository }}
+        run: |
+          set -eu
+          git clone --depth 1 --single-branch --branch sdm845-6.18.2-r0 https://gitlab.com/sdm845-mainline/linux.git kernel
+          cd kernel
+          git rev-parse HEAD
+          test -f COPYING
+          git remote remove origin
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add destination "https://x-access-token:${TOKEN}@github.com/${DEST}.git"
+          git push destination HEAD:refs/heads/kernel-6.18
