@@ -164,3 +164,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50927018741 (#31) completed successfully. This confirms the CI build and baseline config gates, not hardware boot.
 - Commit 08195c7 adds an informational platform-driver-config report covering storage, display/GPU, firmware/power, remoteproc and input. The report distinguishes enabled values from unset/unavailable but cannot establish vendor ABI compatibility.
 - Next: verify the new CI report; compare against actual ArrowOS 13 vendor requirements, establish board mapping and memory safety, then integrate a verified boot image. Two upstream DTBs are not five verified boards. Do not flash test artifacts.
+
+## 6.18: build 32 and platform driver requests
+- Run 50927473398 (#32) succeeded. Its config audit showed UFS/MMC, MSM DRM, Qualcomm firmware/power and remoteproc symbols not set or unavailable; this does not distinguish missing symbols from disabled ones.
+- Commit 4ffb489 requests upstream SCSI/UFS, MMC, Qualcomm firmware/power, remoteproc, MSM DRM and SPI options before olddefconfig. The next run must show which requests actually survive Kconfig; dependencies may prevent some from being enabled. No vendor drivers were ported by this change.
+- Next: inspect resolved config and build results, then compare actual vendor interfaces and board mapping. Boot image and hardware compatibility remain unverified. Do not flash test artifacts.
