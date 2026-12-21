@@ -159,3 +159,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50926633360 (#30) succeeded, including Image header, DTB, handoff and provenance checks. This is a build result, not a boot test.
 - Commit 0783af4 explicitly enables and checks SECCOMP, SECCOMP_FILTER and FS_ENCRYPTION after olddefconfig, for Android userspace compatibility. Verify the next workflow run.
 - The source remains pinned to 8f94c99f8735d4746208ef26c3246b8008f251b1. Two upstream panel DTBs are not a verified five-board mapping. Vendor ABI, ramdisk and boot image integration remain unresolved. Do not flash the test artifact.
+
+## 6.18: build 31 and platform driver audit
+- Run 50927018741 (#31) completed successfully. This confirms the CI build and baseline config gates, not hardware boot.
+- Commit 08195c7 adds an informational platform-driver-config report covering storage, display/GPU, firmware/power, remoteproc and input. The report distinguishes enabled values from unset/unavailable but cannot establish vendor ABI compatibility.
+- Next: verify the new CI report; compare against actual ArrowOS 13 vendor requirements, establish board mapping and memory safety, then integrate a verified boot image. Two upstream DTBs are not five verified boards. Do not flash test artifacts.
