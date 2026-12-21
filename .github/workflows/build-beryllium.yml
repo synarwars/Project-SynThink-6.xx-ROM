@@ -65,6 +65,8 @@ jobs:
           scripts/config --file out/.config -e MD -e BLK_DEV_DM -e DM_VERITY -e DM_CRYPT -e FS_VERITY
           # Android userspace syscall filtering and file-based encryption.
           scripts/config --file out/.config -e SECCOMP -e SECCOMP_FILTER -e FS_ENCRYPTION
+          # Enable the Qualcomm architecture before requesting its dependent drivers.
+          scripts/config --file out/.config -e ARCH_QCOM -e MAILBOX -e COMMON_CLK -e COMMON_CLK_QCOM -e INTERCONNECT -e INTERCONNECT_QCOM -e REGULATOR
           # Request upstream Qualcomm platform drivers for the next test build.
           # Kconfig may drop symbols with unmet dependencies; audit the resolved config.
           scripts/config --file out/.config -e SCSI -e BLK_DEV_SD -e SCSI_UFSHCD -e SCSI_UFSHCD_PLATFORM -e SCSI_UFS_QCOM
