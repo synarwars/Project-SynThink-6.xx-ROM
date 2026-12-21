@@ -120,3 +120,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50923263594 succeeded, cache hit 2134/2136 (99.91%). No overlaps reported in fixed reserved-memory ranges of either panel DTB. mpss-metadata and fastrpc have no fixed reg; dynamic allocation and vendor compatibility remain unverified.
 - Commit 178c334 adds CI rejection of overlapping or zero-sized fixed ranges. Await next build; this checks internal consistency only, not hardware safety.
 - No ramoops address assigned. Board mapping, vendor ABI and boot image integration remain pending. Test artifact is not flashable.
+
+## 6.18: provenance and integrity
+- Run 50923760938 succeeded for 178c334 (fixed reserved-memory overlap and empty-range gates).
+- Commit d7b0413 adds kernelrelease, source commit, run ID, compiler version and SHA-256 checksums for Image, DTBs, config and Module.symvers to the audit artifact.
+- This improves traceability only. Check the next CI run; no hardware boot or vendor ABI compatibility has been established. Raw artifacts are not flashable.
