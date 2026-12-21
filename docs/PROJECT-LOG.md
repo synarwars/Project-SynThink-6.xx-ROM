@@ -35,3 +35,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - MFD_MAX77705 lacks a REGMAP_IRQ selection in the imported source. REGMAP_IRQ is hidden, so forcing it via scripts/config alone is insufficient.
 - Updated build-beryllium.yml to add select REGMAP_IRQ to MFD_MAX77705 in the temporary checkout before configuration; assert CONFIG_REGMAP_IRQ=y after olddefconfig. This is a CI-only patch, not yet applied to kernel-6.18 source branch.
 - Retry is triggered by workflow change. No successful kernel Image or boot test confirmed yet.
+
+## 6.18: link passed, DTB validation and build acceleration
+- Run 50903069486: vmlinux linked and Image generated; failed at the Tianma DTB existence check after generic dtbs target. Not a boot test.
+- Workflow commit 2fb81043cf2a1aa6523a71489b65191011ec75e3 switches to LLVM 18 and ccache, with persistent Actions cache (3 GiB maximum), stable build timestamp, and explicit Tianma/EBBG DTB targets as used by the earlier validation workflow. The existing REGMAP_IRQ CI workaround remains.
+- Check next run for compiler compatibility, DTB output, cache statistics and artifacts. Cache speedup and boot compatibility are not yet verified. Mainline DTBs are not a complete Android vendor port; output remains non-flashable.
