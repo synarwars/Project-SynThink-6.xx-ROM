@@ -193,6 +193,32 @@ jobs:
           PY
           grep -E "^CONFIG_.*=m$" out/.config > out/audit/module-config.txt || true
           if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
+      - name: Audit boot handoff metadata
+        run: |
+          set -euo pipefail
+          mkdir -p out/audit/handoff
+          for dtb in out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb; do
+            name="$(basename "$dtb" .dtb)"
+            {
+              echo "DTB: $name"
+              echo "Root properties:"
+              fdtget -p "$dtb" /
+              echo "Chosen properties:"
+              fdtget -p "$dtb" /chosen || true
+              for prop in bootargs stdout-path; do
+                printf '%s: ' "$prop"
+                fdtget -t s "$dtb" /chosen "$prop" 2>/dev/null || echo "not present"
+              done
+              echo "Board ID (hex cells):"
+              fdtget -t x "$dtb" / qcom,board-id
+              echo "MSM ID (hex cells):"
+              fdtget -t x "$dtb" / qcom,msm-id
+            } > "out/audit/handoff/$name.txt"
+          done
+          # Two upstream panel trees are not five verified vendor board variants.
+          count=$(find out/arch/arm64/boot/dts/qcom -maxdepth 1 -name 'sdm845-xiaomi-beryllium-*.dtb' | wc -l)
+          test "$count" -eq 2
+          printf 'Compiled panel DTBs: %s\nVendor board mapping: unverified\nBoot image: not packaged\n' "$count" | tee out/audit/handoff/status.txt
       - name: Compiler cache statistics
         if: always()
         run: ccache -s || true
