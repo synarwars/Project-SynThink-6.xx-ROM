@@ -207,7 +207,8 @@ jobs:
           set -euxo pipefail
           make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- kernelrelease > out/audit/kernel-release.txt
           {
-            echo "Source commit: $GITHUB_SHA"
+            echo "Workflow commit: $GITHUB_SHA"
+            echo "Kernel source commit: $(git rev-parse HEAD)"
             echo "Workflow run: $GITHUB_RUN_ID"
             echo "Runner: $RUNNER_OS"
             clang-18 --version
