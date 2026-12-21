@@ -17,3 +17,15 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Beryllium Tianma and EBBG DTS and corresponding Novatek/FocalTech nodes present in snapshot. This is mainline, not verified Android vendor compatible.
 - Validation workflow added: validate-beryllium.yml, action 50899790460. Check its result before proceeding.
 - Pending: audit source, board IDs, Android vendor compatibility, driver and boot image integration, ROM source and boot testing. No claim of a flashable build.
+
+## Validation result and next build
+- Action 50899790460 completed successfully: sdm845.config and Tianma/EBBG DTBs compiled. This is not a boot test.
+- Added .github/workflows/build-beryllium.yml to compile Image, modules and DTBs from kernel-6.18; output is a test artifact, not a flashable boot image. Check the new run before proceeding.
+
+## 5.15 reference: preserve before porting
+- Historical target: beryllium, ArrowOS Android 13 (June–December builds), vendor/boot compatibility must be established separately from mainline SDM845.
+- Previous 5.15 builds stopped at POCO logo; no confirmed successful boot. Do not treat a successful compilation as boot success.
+- Earlier work requested board-specific DTS and common DTSI, memory map comparison, correct DTB packaging in AnyKernel, safe ramoops reservation, continuous splash and panel checks, GPU/vendor path comparison (DRM/MSM versus KGSL). Board IDs mentioned: 60/61/62/69; five variants requested, exact mapping not verified.
+- Earlier supplied logs: console-ramoops.txt, pmsg-ramoops.txt, console-515.txt, pmsg-515.txt, console-ramoops-0, pmsg-ramoops-0, recovery_log.txt, kernel debug dmesg and boot.img. User reported empty last log and missing paths in recovery. These are references only; file contents have not been copied into this repository by this entry.
+- ROM source reference: https://github.com/synarwars/SynThink-5.10/releases/download/Arrosos13/source-romarrow13.zip
+- Before claiming compatibility, compare actual boot image layout, board DTBs, vendor interfaces and kernel config against known working 4.9 baseline. Do not reuse unverified memory reservations or assume mainline drivers provide Android vendor ABI.
