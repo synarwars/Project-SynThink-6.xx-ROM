@@ -229,7 +229,7 @@ jobs:
           image = Path('out/arch/arm64/boot/Image')
           with image.open('rb') as f:
               header = f.read(64)
-          if len(header) != 64 or header[56:60] != b'ARM\\x64':
+          if len(header) != 64 or header[56:60] != bytes.fromhex('41524d64'):
               raise SystemExit('Invalid arm64 Image header')
           text_offset, image_size, flags = struct.unpack_from('<QQQ', header, 8)
           report = [
@@ -242,8 +242,8 @@ jobs:
               'Vendor ramdisk and boot header: not verified',
               'Hardware boot: not tested',
           ]
-          Path('out/audit/image-header.txt').write_text('\\n'.join(report) + '\\n')
-          print('\\n'.join(report))
+          Path('out/audit/image-header.txt').write_text('\n'.join(report) + '\n')
+          print('\n'.join(report))
           PY
       - name: Compiler cache statistics
         if: always()
