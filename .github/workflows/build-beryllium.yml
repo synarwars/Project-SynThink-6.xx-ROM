@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: kernel-6.18
+          ref: 8f94c99f8735d4746208ef26c3246b8008f251b1 # kernel-6.18 tested snapshot
       - name: Restore compiler cache
         uses: actions/cache/restore@v4
         with:
