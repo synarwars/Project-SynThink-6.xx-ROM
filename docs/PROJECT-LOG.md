@@ -69,3 +69,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Commit 75e5bb4f98aac428d58d181d0ed2135f75e92541 checks the installed directory and counts .ko files instead; requires nonempty modules when final config selects =m. This is not yet verified by CI.
 - Commit 2e277a5e284f7852c4fa762730dc18060b99fccd adds final module config audit and copies build-tree modules.order when present. New build triggered by workflow changes.
 - Still pending: verify CI output, compare Android vendor ABI and board mapping, and validate reserved memory before boot packaging. No flashable image or boot success confirmed.
+
+## CI correction follow-up
+- Run 50910501878: modules_install succeeded, but modules.order was not present at the assumed installed path; upload skipped.
+- Commit 75e5bb4 attempted to fix validation; run 50910997990 failed at workflow startup because a text replacement accidentally duplicated YAML content. Commit ed742c4 repairs the staging section. Check the next run; no success claimed yet.
+- Commit 2e277a5 adds module config audit, now placed in the DTB audit step. Module staging is not vendor integration. No flashable image yet.
