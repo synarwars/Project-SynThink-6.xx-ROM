@@ -58,3 +58,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Commit 60fdd2fd43914342dae1143f1d689071e23f735c enables PSTORE, PSTORE_RAM, PSTORE_CONSOLE and PSTORE_PMSG in the CI test config and checks final Kconfig values. Build pending. No physical RAM address or reserved-memory node has been assigned: validate against the device memory map first.
 - Common DTSI uses board-id <69 0> for both panels. Five board variants remain unverified. Attempted 4.9 baseline access returned 404; no board IDs or memory map copied from it.
 - Next: verify CI config and inspect actual reserved memory; establish board mapping and Android vendor ABI before boot packaging. Persistent logging will not work without a valid backend and reserved memory.
+
+## 6.18: persistent logging build and module staging
+- Run 50909981329 succeeded; artifact 17485362258 contains Image, two panel DTBs, config and audit. PSTORE configuration checks passed. No boot test.
+- Commit 41a9ecf2351f50fd59e14d1936245336fa5343c5 adds modules_install staging and a module list to the test artifact. Check the new run for success. Modules are not yet integrated into Android vendor or a boot image.
+- Next: validate module ABI and load order against the actual Android vendor, board mapping and reserved memory. No ramoops address or flashable image is verified.
