@@ -202,6 +202,19 @@ jobs:
         with:
           path: ~/.ccache
           key: beryllium-618-clang18-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Record build provenance and checksums
+        run: |
+          set -euxo pipefail
+          make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- kernelrelease > out/audit/kernel-release.txt
+          {
+            echo "Source commit: $GITHUB_SHA"
+            echo "Workflow run: $GITHUB_RUN_ID"
+            echo "Runner: $RUNNER_OS"
+            clang-18 --version
+            cat out/audit/kernel-release.txt
+          } > out/audit/build-provenance.txt
+          sha256sum out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/.config out/Module.symvers > out/audit/SHA256SUMS
+          cat out/audit/build-provenance.txt out/audit/SHA256SUMS
       - name: Upload test outputs (not flashable)
         uses: actions/upload-artifact@v4
         with:
