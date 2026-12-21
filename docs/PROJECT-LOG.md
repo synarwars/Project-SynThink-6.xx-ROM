@@ -125,3 +125,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50923760938 succeeded for 178c334 (fixed reserved-memory overlap and empty-range gates).
 - Commit d7b0413 adds kernelrelease, source commit, run ID, compiler version and SHA-256 checksums for Image, DTBs, config and Module.symvers to the audit artifact.
 - This improves traceability only. Check the next CI run; no hardware boot or vendor ABI compatibility has been established. Raw artifacts are not flashable.
+
+## 6.18: build 24 checksum correction
+- Run 50924313251 failed at checksum recording, after kernel and DTB compilation. Module.symvers was absent; no artifact was uploaded.
+- Commit 1d24562 makes Module.symvers optional for checksum recording and reports its absence. Image, DTBs and config remain mandatory. Verify next run.
+- No hardware boot test or vendor ABI validation has been performed. Do not flash test outputs.
