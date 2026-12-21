@@ -195,6 +195,32 @@ jobs:
           PY
           grep -E "^CONFIG_.*=m$" out/.config > out/audit/module-config.txt || true
           if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
+      - name: Audit platform driver configuration
+        run: |
+          set -euo pipefail
+          mkdir -p out/audit
+          python3 - <<'PY'
+          from pathlib import Path
+          config = {}
+          for line in Path('out/.config').read_text().splitlines():
+              if line.startswith('CONFIG_') and '=' in line:
+                  key, value = line.split('=', 1)
+                  config[key] = value
+          groups = {
+              'storage': ['SCSI_UFSHCD', 'SCSI_UFSHCD_PLATFORM', 'SCSI_UFS_QCOM', 'MMC', 'MMC_SDHCI_MSM'],
+              'display_gpu': ['DRM', 'DRM_MSM', 'DRM_PANEL', 'BACKLIGHT_CLASS_DEVICE'],
+              'firmware_power': ['QCOM_SCM', 'QCOM_RPMH', 'QCOM_RPMHPD', 'QCOM_COMMAND_DB', 'REGULATOR_QCOM_RPMH'],
+              'remoteproc': ['REMOTEPROC', 'QCOM_Q6V5_PAS', 'RPMSG', 'RPMSG_QCOM_GLINK_SMEM'],
+              'input': ['INPUT', 'INPUT_EVDEV', 'I2C', 'SPI', 'TOUCHSCREEN']
+          }
+          report = ['Informational platform driver config audit; not a vendor ABI or hardware validation.',
+                    'Not set or unavailable does not distinguish missing Kconfig symbols from disabled options.']
+          for group, keys in groups.items():
+              report.append('[' + group + ']')
+              report.extend(f'CONFIG_{key}={config.get("CONFIG_" + key, "not set or unavailable")}' for key in keys)
+          Path('out/audit/platform-driver-config.txt').write_text('\n'.join(report) + '\n')
+          print('\n'.join(report))
+          PY
       - name: Audit boot handoff metadata
         run: |
           set -euo pipefail
