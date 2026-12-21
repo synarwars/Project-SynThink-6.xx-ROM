@@ -154,3 +154,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50926282343 (#29) failed at Image header validation; compilation and DTB checks completed, artifact upload skipped.
 - The Python byte literal contained an escaped backslash instead of the intended magic byte. Commit 9a9caac uses bytes.fromhex('41524d64') and fixes report newline escaping. This is a CI validation correction, not a kernel boot fix.
 - Run 50926633360 (#30) was queued when checked. Verify its result before claiming success. Vendor ABI, board mapping, boot image and hardware testing remain pending. Do not flash test outputs.
+
+## 6.18: build 30 and Android baseline
+- Run 50926633360 (#30) succeeded, including Image header, DTB, handoff and provenance checks. This is a build result, not a boot test.
+- Commit 0783af4 explicitly enables and checks SECCOMP, SECCOMP_FILTER and FS_ENCRYPTION after olddefconfig, for Android userspace compatibility. Verify the next workflow run.
+- The source remains pinned to 8f94c99f8735d4746208ef26c3246b8008f251b1. Two upstream panel DTBs are not a verified five-board mapping. Vendor ABI, ramdisk and boot image integration remain unresolved. Do not flash the test artifact.
