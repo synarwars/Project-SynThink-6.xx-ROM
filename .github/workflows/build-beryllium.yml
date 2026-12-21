@@ -162,6 +162,10 @@ jobs:
                       if other_start >= end:
                           break
                       report.append(f'OVERLAP: {node} / {other}')
+              if any(line.startswith('OVERLAP:') for line in report):
+                  raise ValueError(f'overlapping reserved-memory ranges in {dtb}')
+              if any(end <= start for start, end, _ in ranges):
+                  raise ValueError(f'empty reserved-memory range in {dtb}')
               Path('out/audit', dtb.stem + '-memory-ranges.txt').write_text('\n'.join(report) + '\n')
               print(dtb.name, *report, sep='\n')
           PY
