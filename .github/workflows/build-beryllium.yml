@@ -113,6 +113,26 @@ jobs:
           done
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
           cat out/audit/config-summary.txt
+          # Report Android userspace prerequisites without claiming vendor compatibility.
+          python3 - <<'PY'
+          from pathlib import Path
+          config = {}
+          for line in Path('out/.config').read_text().splitlines():
+              if line.startswith('CONFIG_') and '=' in line:
+                  k, v = line.split('=', 1)
+                  config[k] = v
+          keys = ['ANDROID_BINDER_IPC', 'ANDROID_BINDERFS', 'ANDROID_BINDER_DEVICES',
+                  'SECCOMP', 'SECCOMP_FILTER', 'CGROUPS', 'CGROUP_BPF', 'BPF_SYSCALL',
+                  'NAMESPACES', 'USER_NS', 'PID_NS', 'NET_NS', 'TMPFS', 'TMPFS_XATTR',
+                  'TMPFS_POSIX_ACL', 'OVERLAY_FS', 'SECURITY', 'SECURITY_SELINUX',
+                  'FS_ENCRYPTION', 'FS_VERITY', 'DM_VERITY', 'BLK_DEV_DM',
+                  'FUSE_FS', 'F2FS_FS', 'EXT4_FS', 'ION', 'DMA_SHARED_BUFFER',
+                  'DMABUF_HEAPS', 'DMABUF_HEAPS_SYSTEM', 'PSTORE', 'PSTORE_RAM']
+          report = ['Final config audit; absent does not distinguish disabled from unavailable.']
+          report += [f'CONFIG_{k}={config.get("CONFIG_" + k, "not set or unavailable")}' for k in keys]
+          Path('out/audit/android-config-audit.txt').write_text('\n'.join(report) + '\n')
+          print('\n'.join(report))
+          PY
           grep -E "^CONFIG_.*=m$" out/.config > out/audit/module-config.txt || true
           if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
       - name: Compiler cache statistics
