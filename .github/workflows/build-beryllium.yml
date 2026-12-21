@@ -102,6 +102,8 @@ jobs:
           done
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
           cat out/audit/config-summary.txt
+          grep -E "^CONFIG_.*=m$" out/.config > out/audit/module-config.txt || true
+          if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
       - name: Compiler cache statistics
         if: always()
         run: ccache -s || true
