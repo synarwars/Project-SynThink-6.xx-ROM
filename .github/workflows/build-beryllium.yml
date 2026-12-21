@@ -62,6 +62,22 @@ jobs:
           test -s out/arch/arm64/boot/Image
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb
+      - name: Inspect compiled device trees
+        run: |
+          set -euxo pipefail
+          mkdir -p out/audit
+          for panel in tianma ebbg; do
+            dtb="out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-${panel}.dtb"
+            {
+              echo "DTB: $dtb"
+              fdtget -t s "$dtb" / model
+              fdtget -t s "$dtb" / compatible
+              sha256sum "$dtb"
+            } | tee "out/audit/${panel}.txt"
+            dtc -I dtb -O dts -o "out/audit/${panel}.dts" "$dtb"
+          done
+          grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
+          cat out/audit/config-summary.txt
       - name: Compiler cache statistics
         if: always()
         run: ccache -s || true
@@ -80,4 +96,5 @@ jobs:
             out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb
             out/.config
             out/Module.symvers
+            out/audit/
           include-hidden-files: true
