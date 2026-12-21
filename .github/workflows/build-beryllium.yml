@@ -124,6 +124,47 @@ jobs:
               done
             } > "out/audit/${panel}-reserved-memory.txt"
           done
+          # Audit fixed reserved-memory ranges; never invent a ramoops address.
+          python3 - <<'PY'
+          import subprocess
+          from pathlib import Path
+          def cells(dtb, node, prop):
+              return [int(x, 16) for x in subprocess.check_output(
+                  ['fdtget', '-t', 'x', str(dtb), node, prop], text=True).split()]
+          def number(words):
+              n = 0
+              for word in words:
+                  n = (n << 32) | word
+              return n
+          for dtb in sorted(Path('out/arch/arm64/boot/dts/qcom').glob('sdm845-xiaomi-beryllium-*.dtb')):
+              parent = '/reserved-memory'
+              ac = cells(dtb, parent, '#address-cells')[0]
+              sc = cells(dtb, parent, '#size-cells')[0]
+              nodes = subprocess.check_output(['fdtget', '-l', str(dtb), parent], text=True).split()
+              ranges, report = [], []
+              for node in nodes:
+                  try:
+                      reg = cells(dtb, parent + '/' + node, 'reg')
+                  except subprocess.CalledProcessError:
+                      report.append(f'{node}: no fixed reg')
+                      continue
+                  stride = ac + sc
+                  if not stride or len(reg) % stride:
+                      raise ValueError(f'invalid reg cells: {node}')
+                  for i in range(0, len(reg), stride):
+                      start = number(reg[i:i+ac])
+                      size = number(reg[i+ac:i+stride])
+                      ranges.append((start, start + size, node))
+                      report.append(f'{node}: {start:#x}..{start+size:#x} (exclusive)')
+              ranges.sort()
+              for i, (start, end, node) in enumerate(ranges):
+                  for other_start, other_end, other in ranges[i+1:]:
+                      if other_start >= end:
+                          break
+                      report.append(f'OVERLAP: {node} / {other}')
+              Path('out/audit', dtb.stem + '-memory-ranges.txt').write_text('\\n'.join(report) + '\\n')
+              print(dtb.name, *report, sep='\\n')
+          PY
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
           cat out/audit/config-summary.txt
           # Report Android userspace prerequisites without claiming vendor compatibility.
