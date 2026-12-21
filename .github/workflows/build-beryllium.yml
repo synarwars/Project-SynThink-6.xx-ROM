@@ -18,7 +18,12 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev device-tree-compiler make cpio rsync python3
       - name: Configure
-        run: make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+        run: |
+          set -euxo pipefail
+          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          scripts/config --file out/.config --enable REGMAP_IRQ
+          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
       - name: Build kernel and DTBs
         run: |
           set -euxo pipefail
