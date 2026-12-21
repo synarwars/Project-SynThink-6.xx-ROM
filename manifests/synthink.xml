@@ -6,5 +6,5 @@
   <project name="android_device_generic_sdm845" path="device/generic/sdm845" remote="aospm" revision="main" />
   <project name="tinyhal" path="external/tinyhal" remote="aospm" revision="master" />
   <project name="external_vibrator-ff" path="external/vibrator-ff" remote="aospm" revision="main" />
-  <project name="linux" path="kernel/sdm845" remote="sdm845" revision="sdm845/6.18-dev" />
+  <project name="linux" path="kernel/sdm845" remote="sdm845" revision="refs/tags/sdm845-6.18.2-r0" />
 </manifest>
