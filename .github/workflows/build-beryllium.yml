@@ -1,0 +1,38 @@
+name: Build Linux 6.18 Beryllium test kernel
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/build-beryllium.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: kernel-6.18
+      - name: Install toolchain
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev device-tree-compiler make cpio rsync python3
+      - name: Configure
+        run: make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+      - name: Build kernel and DTBs
+        run: |
+          set -euxo pipefail
+          make -j2 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image modules dtbs
+          test -s out/arch/arm64/boot/Image
+          test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb
+          test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb
+      - name: Upload test outputs (not flashable)
+        uses: actions/upload-artifact@v4
+        with:
+          name: beryllium-6.18-test-kernel
+          path: |
+            out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb
+            out/.config
+            out/Module.symvers
+          include-hidden-files: true
