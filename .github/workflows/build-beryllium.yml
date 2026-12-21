@@ -67,6 +67,14 @@ jobs:
           test -s out/arch/arm64/boot/Image
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb
+      - name: Stage kernel modules
+        run: |
+          set -euxo pipefail
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
+          test -s out/module-staging/lib/modules/*/modules.order
+          find out/module-staging -type f -name '*.ko' | sort > out/module-list.txt
+          test -s out/module-list.txt
+          cat out/module-list.txt
       - name: Inspect compiled device trees
         run: |
           set -euxo pipefail
@@ -111,5 +119,7 @@ jobs:
             out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb
             out/.config
             out/Module.symvers
+            out/module-staging/
+            out/module-list.txt
             out/audit/
           include-hidden-files: true
