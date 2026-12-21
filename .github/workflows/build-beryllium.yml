@@ -72,9 +72,19 @@ jobs:
               echo "DTB: $dtb"
               fdtget -t s "$dtb" / model
               fdtget -t s "$dtb" / compatible
+              fdtget -t x "$dtb" / qcom,board-id
+              fdtget -t x "$dtb" / qcom,msm-id
               sha256sum "$dtb"
             } | tee "out/audit/${panel}.txt"
             dtc -I dtb -O dts -o "out/audit/${panel}.dts" "$dtb"
+            {
+              echo "Reserved memory nodes (raw cells):"
+              for node in $(fdtget -l "$dtb" /reserved-memory); do
+                if fdtget -t x "$dtb" "/reserved-memory/$node" reg 2>/dev/null; then
+                  echo "node=$node"
+                fi
+              done
+            } > "out/audit/${panel}-reserved-memory.txt"
           done
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
           cat out/audit/config-summary.txt
