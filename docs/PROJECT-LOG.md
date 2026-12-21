@@ -77,3 +77,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 
 ## YAML repair
 - Run 50911079628 failed before job creation: duplicated trailing workflow content remained after the first repair. Commit 333ed62aeeb6c09b2e516ef45549515f225eeca6 removes the duplicate tail. Verify the next run before claiming success.
+
+## 6.18: Android IPC configuration
+- Run 50911151655 succeeded, artifact 17484777599. Zero loadable modules selected; ccache hit 99.94% of cacheable calls.
+- Commit 4d9778c86527c72387eac46ca2f873e84eb8f085 enables Android Binder IPC and binderfs, with binder,hwbinder,vndbinder device names, and checks the final config after olddefconfig. This is a test configuration, not proof of Android 13 boot compatibility.
+- Still pending: vendor ABI and device-tree comparison, verified memory map, boot image integration and hardware testing. Do not flash the raw test artifact.
