@@ -115,3 +115,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Added mandatory post-olddefconfig checks for cgroups, BPF, storage, DM verity, audit and SELinux (8b9eb2b).
 - Added CI audit of fixed reserved-memory ranges for each compiled DTB, reporting overlaps and nodes without fixed reg. It does not establish hardware safety or compare against vendor memory maps. Check next run.
 - No new ramoops reservation, board IDs or boot image added. Vendor ABI and board mapping remain unverified; artifact is not flashable.
+
+## 6.18: memory audit result
+- Run 50923263594 succeeded, cache hit 2134/2136 (99.91%). No overlaps reported in fixed reserved-memory ranges of either panel DTB. mpss-metadata and fastrpc have no fixed reg; dynamic allocation and vendor compatibility remain unverified.
+- Commit 178c334 adds CI rejection of overlapping or zero-sized fixed ranges. Await next build; this checks internal consistency only, not hardware safety.
+- No ramoops address assigned. Board mapping, vendor ABI and boot image integration remain pending. Test artifact is not flashable.
