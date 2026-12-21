@@ -51,8 +51,13 @@ jobs:
           p.write_text(s[:start] + block + s[end:])
           PY
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          # Enable persistent logging support; no physical RAM address is assigned here.
+          scripts/config --file out/.config -e PSTORE -e PSTORE_RAM -e PSTORE_CONSOLE -e PSTORE_PMSG
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
+          grep -qx 'CONFIG_PSTORE_RAM=y' out/.config
+          grep -qx 'CONFIG_PSTORE_CONSOLE=y' out/.config
+          grep -qx 'CONFIG_PSTORE_PMSG=y' out/.config
       - name: Build kernel and DTBs
         run: |
           set -euxo pipefail
