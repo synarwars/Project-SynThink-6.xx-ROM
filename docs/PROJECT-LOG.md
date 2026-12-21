@@ -63,3 +63,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50909981329 succeeded; artifact 17485362258 contains Image, two panel DTBs, config and audit. PSTORE configuration checks passed. No boot test.
 - Commit 41a9ecf2351f50fd59e14d1936245336fa5343c5 adds modules_install staging and a module list to the test artifact. Check the new run for success. Modules are not yet integrated into Android vendor or a boot image.
 - Next: validate module ABI and load order against the actual Android vendor, board mapping and reserved memory. No ramoops address or flashable image is verified.
+
+## 6.18: module staging failure and correction
+- Run 50910501878 failed after Image and both DTBs compiled. modules_install returned successfully, but the subsequent test for modules.order under the installed directory failed. Artifact upload was skipped.
+- Commit 75e5bb4f98aac428d58d181d0ed2135f75e92541 checks the installed directory and counts .ko files instead; requires nonempty modules when final config selects =m. This is not yet verified by CI.
+- Commit 2e277a5e284f7852c4fa762730dc18060b99fccd adds final module config audit and copies build-tree modules.order when present. New build triggered by workflow changes.
+- Still pending: verify CI output, compare Android vendor ABI and board mapping, and validate reserved memory before boot packaging. No flashable image or boot success confirmed.
