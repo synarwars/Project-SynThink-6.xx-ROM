@@ -74,3 +74,6 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50910501878: modules_install succeeded, but modules.order was not present at the assumed installed path; upload skipped.
 - Commit 75e5bb4 attempted to fix validation; run 50910997990 failed at workflow startup because a text replacement accidentally duplicated YAML content. Commit ed742c4 repairs the staging section. Check the next run; no success claimed yet.
 - Commit 2e277a5 adds module config audit, now placed in the DTB audit step. Module staging is not vendor integration. No flashable image yet.
+
+## YAML repair
+- Run 50911079628 failed before job creation: duplicated trailing workflow content remained after the first repair. Commit 333ed62aeeb6c09b2e516ef45549515f225eeca6 removes the duplicate tail. Verify the next run before claiming success.
