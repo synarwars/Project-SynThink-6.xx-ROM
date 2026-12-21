@@ -82,3 +82,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50911151655 succeeded, artifact 17484777599. Zero loadable modules selected; ccache hit 99.94% of cacheable calls.
 - Commit 4d9778c86527c72387eac46ca2f873e84eb8f085 enables Android Binder IPC and binderfs, with binder,hwbinder,vndbinder device names, and checks the final config after olddefconfig. This is a test configuration, not proof of Android 13 boot compatibility.
 - Still pending: vendor ABI and device-tree comparison, verified memory map, boot image integration and hardware testing. Do not flash the raw test artifact.
+
+## Binder prerequisite follow-up
+- Run 50911526035 failed at Configure: CONFIG_ANDROID_BINDER_IPC was not retained by olddefconfig. Build and artifact upload were skipped.
+- Binder Kconfig depends on MMU and NET. Commit 0b2e272 enables NET, UNIX and INET before the Binder settings. This addresses a likely missing prerequisite; the next CI run must confirm it.
+- No bootable image has been produced or tested. Vendor ABI, board mapping and reserved-memory validation remain pending.
