@@ -103,3 +103,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Final config retains Binder, cgroups, BPF, ext4, F2FS, device mapper and DMA heaps. SELinux was not retained; Kconfig requires AUDIT in addition to SECURITY_NETWORK, NET and INET.
 - Commit 6d6d72fc6213222ff06c880f79336b1096061a5e requests AUDIT and AUDITSYSCALL and checks SELinux after olddefconfig. Next build must verify.
 - Cache hit 229/2107 (10.87%); cache saved. Two DTBs are not proof of five board variants. Vendor ABI, reserved memory and boot image remain unverified.
+
+## 6.18: SELinux verified in CI configuration
+- Run 50919361960 succeeded; artifact 17490481181 (8,823,393 bytes). SELINUX=y, AUDIT enabled by configuration, Binder, cgroups, BPF, ext4, F2FS and DM_VERITY retained. USER_NS and ION not set or unavailable; DMA heaps enabled. This is not a vendor ABI validation.
+- ccache: 230/2136 cacheable calls hit (10.77%); cache saved.
+- Commit 8b9eb2b adds required baseline gates after olddefconfig. Next CI must verify these gates.
+- Still pending: actual vendor interfaces, board mapping, safe reserved memory and boot image integration. No flashable image or successful boot confirmed.
