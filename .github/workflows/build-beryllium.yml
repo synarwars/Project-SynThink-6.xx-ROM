@@ -162,8 +162,8 @@ jobs:
                       if other_start >= end:
                           break
                       report.append(f'OVERLAP: {node} / {other}')
-              Path('out/audit', dtb.stem + '-memory-ranges.txt').write_text('\\n'.join(report) + '\\n')
-              print(dtb.name, *report, sep='\\n')
+              Path('out/audit', dtb.stem + '-memory-ranges.txt').write_text('\n'.join(report) + '\n')
+              print(dtb.name, *report, sep='\n')
           PY
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
           cat out/audit/config-summary.txt
