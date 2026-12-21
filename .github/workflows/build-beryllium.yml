@@ -20,8 +20,19 @@ jobs:
       - name: Configure
         run: |
           set -euxo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('drivers/mfd/Kconfig')
+          s = p.read_text()
+          start = s.index('config MFD_MAX77705\n')
+          end = s.index('\nconfig ', start + 1)
+          block = s[start:end]
+          assert 'select MFD_CORE' in block
+          if 'select REGMAP_IRQ' not in block:
+              block = block.replace('select MFD_CORE', 'select MFD_CORE\n\tselect REGMAP_IRQ', 1)
+          p.write_text(s[:start] + block + s[end:])
+          PY
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
-          scripts/config --file out/.config --enable REGMAP_IRQ
           make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
       - name: Build kernel and DTBs
