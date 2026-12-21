@@ -40,3 +40,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50903069486: vmlinux linked and Image generated; failed at the Tianma DTB existence check after generic dtbs target. Not a boot test.
 - Workflow commit 2fb81043cf2a1aa6523a71489b65191011ec75e3 switches to LLVM 18 and ccache, with persistent Actions cache (3 GiB maximum), stable build timestamp, and explicit Tianma/EBBG DTB targets as used by the earlier validation workflow. The existing REGMAP_IRQ CI workaround remains.
 - Check next run for compiler compatibility, DTB output, cache statistics and artifacts. Cache speedup and boot compatibility are not yet verified. Mainline DTBs are not a complete Android vendor port; output remains non-flashable.
+
+## 6.18 DTB audit follow-up
+- Rechecked source Makefile: only Tianma and EBBG DTB targets exist. DTS model/compatible distinguish panels; no verified mapping to five requested board variants (60/61/62/69).
+- sdm845.config is a multi-device mainline fragment: DRM_MSM=y, panel drivers built in, Novatek touch requested as module. This is not evidence of Android vendor compatibility.
+- Workflow commit 6a7b03047e42fd8cdfe062da8d79800fd26af449 adds compiled DTB model/compatible and SHA256 checks, decompiled DTS and selected final config settings to artifact out/audit/. This is an audit, not five new DTBs or a bootable image. New run pending verification.
+- Next: compare actual board IDs and memory map with working 4.9 baseline; identify required vendor interfaces and module loading before boot image packaging. Do not flash the test artifact.
