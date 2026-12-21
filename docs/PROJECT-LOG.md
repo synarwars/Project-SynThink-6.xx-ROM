@@ -46,3 +46,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - sdm845.config is a multi-device mainline fragment: DRM_MSM=y, panel drivers built in, Novatek touch requested as module. This is not evidence of Android vendor compatibility.
 - Workflow commit 6a7b03047e42fd8cdfe062da8d79800fd26af449 adds compiled DTB model/compatible and SHA256 checks, decompiled DTS and selected final config settings to artifact out/audit/. This is an audit, not five new DTBs or a bootable image. New run pending verification.
 - Next: compare actual board IDs and memory map with working 4.9 baseline; identify required vendor interfaces and module loading before boot image packaging. Do not flash the test artifact.
+
+## DTB audit: build 50909189880
+- Build completed successfully, including DTB audit and artifact upload. No boot test performed.
+- Both panel DTS files include common DTSI with qcom,board-id = <69 0> and qcom,msm-id = <QCOM_ID_SDM845 0x20001>. Do not equate panel count with board count.
+- Commit e7ba49550ce199a24580712f5b4c6b9fce7c3f61 extends CI audit to print board and MSM IDs and dump reserved-memory reg cells per DTB. New run pending.
+- Attempt to access 4.9 baseline DTS via expected paths returned 404; baseline comparison remains incomplete. Need actual source layout and verified board mapping before changing IDs or memory reservations. No flashable image produced.
