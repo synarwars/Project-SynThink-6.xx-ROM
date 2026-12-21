@@ -52,3 +52,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Both panel DTS files include common DTSI with qcom,board-id = <69 0> and qcom,msm-id = <QCOM_ID_SDM845 0x20001>. Do not equate panel count with board count.
 - Commit e7ba49550ce199a24580712f5b4c6b9fce7c3f61 extends CI audit to print board and MSM IDs and dump reserved-memory reg cells per DTB. New run pending.
 - Attempt to access 4.9 baseline DTS via expected paths returned 404; baseline comparison remains incomplete. Need actual source layout and verified board mapping before changing IDs or memory reservations. No flashable image produced.
+
+## 6.18 persistent logging preparation
+- Run 50909672228 completed successfully; artifact beryllium-6.18-test-kernel (6,176,936 bytes) uploaded. Build success only; not a boot test.
+- Commit 60fdd2fd43914342dae1143f1d689071e23f735c enables PSTORE, PSTORE_RAM, PSTORE_CONSOLE and PSTORE_PMSG in the CI test config and checks final Kconfig values. Build pending. No physical RAM address or reserved-memory node has been assigned: validate against the device memory map first.
+- Common DTSI uses board-id <69 0> for both panels. Five board variants remain unverified. Attempted 4.9 baseline access returned 404; no board IDs or memory map copied from it.
+- Next: verify CI config and inspect actual reserved memory; establish board mapping and Android vendor ABI before boot packaging. Persistent logging will not work without a valid backend and reserved memory.
