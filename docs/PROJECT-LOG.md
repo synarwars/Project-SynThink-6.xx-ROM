@@ -29,3 +29,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Earlier supplied logs: console-ramoops.txt, pmsg-ramoops.txt, console-515.txt, pmsg-515.txt, console-ramoops-0, pmsg-ramoops-0, recovery_log.txt, kernel debug dmesg and boot.img. User reported empty last log and missing paths in recovery. These are references only; file contents have not been copied into this repository by this entry.
 - ROM source reference: https://github.com/synarwars/SynThink-5.10/releases/download/Arrosos13/source-romarrow13.zip
 - Before claiming compatibility, compare actual boot image layout, board DTBs, vendor interfaces and kernel config against known working 4.9 baseline. Do not reuse unverified memory reservations or assume mainline drivers provide Android vendor ABI.
+
+## 6.18 build failure and retry
+- Run 50900425881 failed at vmlinux link: undefined devm_regmap_add_irq_chip, regmap_irq_get_domain and regmap_irq_get_virq, from MAX77705 MFD/charger.
+- MFD_MAX77705 lacks a REGMAP_IRQ selection in the imported source. REGMAP_IRQ is hidden, so forcing it via scripts/config alone is insufficient.
+- Updated build-beryllium.yml to add select REGMAP_IRQ to MFD_MAX77705 in the temporary checkout before configuration; assert CONFIG_REGMAP_IRQ=y after olddefconfig. This is a CI-only patch, not yet applied to kernel-6.18 source branch.
+- Retry is triggered by workflow change. No successful kernel Image or boot test confirmed yet.
