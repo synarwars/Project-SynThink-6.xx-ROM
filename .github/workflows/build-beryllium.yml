@@ -75,7 +75,11 @@ jobs:
           find out/module-staging -type f -name '*.ko' | sort > out/module-list.txt
           echo "Built modules: $(wc -l < out/module-list.txt)"
           cat out/module-list.txt
-          if grep -q '^CONFIG_.*=m
+          if grep -q '^CONFIG_.*=m$' out/.config; then
+            test -s out/module-list.txt
+          else
+            echo "No loadable modules selected in final config"
+          fi
       - name: Inspect compiled device trees
         run: |
           set -euxo pipefail
