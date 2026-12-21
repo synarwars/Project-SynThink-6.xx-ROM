@@ -92,3 +92,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50912284067 succeeded, artifact 17487268126. Binder configuration survived olddefconfig; Image and both DTBs built, module staging and DTB inspection passed. This is not a boot test.
 - Commit 31d7755 adds android-config-audit.txt to the artifact, reporting final settings for IPC, security, namespaces, storage and DMA heaps. Missing entries may be disabled or unavailable; audit is informational, not a vendor ABI validation.
 - Next: inspect audit results and compare with actual ArrowOS 13 vendor requirements; establish board mapping and safe reserved memory before packaging. Do not flash the raw artifact.
+
+## Android baseline follow-up
+- Run 50915536305 succeeded. Its audit reports CGROUPS, BPF_SYSCALL, TMPFS, SECURITY_SELINUX, EXT4_FS and BLK_DEV_DM absent or disabled. Binder, seccomp, F2FS and DMA heaps were enabled.
+- Commit 54e4d6b requests Android filesystem, cgroup, SELinux and device-mapper settings before olddefconfig. Check the next audit for resolved dependencies; these settings are not yet validated against ArrowOS vendor.
+- No flashable boot image or hardware boot verification yet.
