@@ -97,3 +97,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50915536305 succeeded. Its audit reports CGROUPS, BPF_SYSCALL, TMPFS, SECURITY_SELINUX, EXT4_FS and BLK_DEV_DM absent or disabled. Binder, seccomp, F2FS and DMA heaps were enabled.
 - Commit 54e4d6b requests Android filesystem, cgroup, SELinux and device-mapper settings before olddefconfig. Check the next audit for resolved dependencies; these settings are not yet validated against ArrowOS vendor.
 - No flashable boot image or hardware boot verification yet.
+
+## Android baseline: run 50915979488
+- Build succeeded; artifact 17488931525 contains Image, two panel DTBs and audit. Not flashable.
+- Final config retains Binder, cgroups, BPF, ext4, F2FS, device mapper and DMA heaps. SELinux was not retained; Kconfig requires AUDIT in addition to SECURITY_NETWORK, NET and INET.
+- Commit 6d6d72fc6213222ff06c880f79336b1096061a5e requests AUDIT and AUDITSYSCALL and checks SELinux after olddefconfig. Next build must verify.
+- Cache hit 229/2107 (10.87%); cache saved. Two DTBs are not proof of five board variants. Vendor ABI, reserved memory and boot image remain unverified.
