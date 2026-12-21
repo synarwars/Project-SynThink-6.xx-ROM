@@ -219,6 +219,32 @@ jobs:
           count=$(find out/arch/arm64/boot/dts/qcom -maxdepth 1 -name 'sdm845-xiaomi-beryllium-*.dtb' | wc -l)
           test "$count" -eq 2
           printf 'Compiled panel DTBs: %s\nVendor board mapping: unverified\nBoot image: not packaged\n' "$count" | tee out/audit/handoff/status.txt
+      - name: Check Android boot image prerequisites
+        run: |
+          set -euo pipefail
+          mkdir -p out/audit
+          python3 - <<'PY'
+          from pathlib import Path
+          import struct
+          image = Path('out/arch/arm64/boot/Image')
+          with image.open('rb') as f:
+              header = f.read(64)
+          if len(header) != 64 or header[56:60] != b'ARM\\x64':
+              raise SystemExit('Invalid arm64 Image header')
+          text_offset, image_size, flags = struct.unpack_from('<QQQ', header, 8)
+          report = [
+              'ARM64 Image header verified',
+              f'file_size={image.stat().st_size}',
+              f'text_offset={text_offset:#x}',
+              f'image_size={image_size:#x}',
+              f'flags={flags:#x}',
+              'Android boot image: not packaged',
+              'Vendor ramdisk and boot header: not verified',
+              'Hardware boot: not tested',
+          ]
+          Path('out/audit/image-header.txt').write_text('\\n'.join(report) + '\\n')
+          print('\\n'.join(report))
+          PY
       - name: Compiler cache statistics
         if: always()
         run: ccache -s || true
