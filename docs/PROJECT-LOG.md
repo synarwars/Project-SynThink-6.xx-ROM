@@ -169,3 +169,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50927473398 (#32) succeeded. Its config audit showed UFS/MMC, MSM DRM, Qualcomm firmware/power and remoteproc symbols not set or unavailable; this does not distinguish missing symbols from disabled ones.
 - Commit 4ffb489 requests upstream SCSI/UFS, MMC, Qualcomm firmware/power, remoteproc, MSM DRM and SPI options before olddefconfig. The next run must show which requests actually survive Kconfig; dependencies may prevent some from being enabled. No vendor drivers were ported by this change.
 - Next: inspect resolved config and build results, then compare actual vendor interfaces and board mapping. Boot image and hardware compatibility remain unverified. Do not flash test artifacts.
+
+## 6.18: build 33 and Qualcomm prerequisites
+- Run 50927843262 (#33) succeeded. UFS core/platform, MMC, remoteproc and SPI are enabled; Qualcomm UFS, MSM DRM, SCM/RPMH, Q6V5 PAS, RPMSG and touchscreen are not set or unavailable in the resolved config.
+- Commit 4b093c0 requests ARCH_QCOM and mailbox, clock, interconnect and regulator prerequisites before the existing driver requests. This is a test of Kconfig dependencies, not a vendor driver port. Verify the next run and its platform-driver-config report.
+- Remaining: vendor ABI and board mapping, boot image integration and hardware validation. No flashable image has been verified; do not flash test artifacts.
