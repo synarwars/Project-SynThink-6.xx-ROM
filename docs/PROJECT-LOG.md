@@ -130,3 +130,7 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50924313251 failed at checksum recording, after kernel and DTB compilation. Module.symvers was absent; no artifact was uploaded.
 - Commit 1d24562 makes Module.symvers optional for checksum recording and reports its absence. Image, DTBs and config remain mandatory. Verify next run.
 - No hardware boot test or vendor ABI validation has been performed. Do not flash test outputs.
+
+## 6.18: source provenance correction
+- Commit f1e679c records both the workflow commit and actual checked-out kernel source commit. The workflow checks out kernel-6.18, not main; these revisions can differ.
+- Build 25 was in progress when checked. Build 24 failed because Module.symvers was absent; commit 1d24562 handles that case. No boot test or vendor integration has been verified.
