@@ -139,3 +139,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50924834640 succeeded; artifact 17492270050 (8,825,564 bytes). Cache hit 2135/2136 (99.95%).
 - Kernel source 8f94c99f8735d4746208ef26c3246b8008f251b1. Commit c6a9110 pins checkout to this tested snapshot for reproducibility; update the pin explicitly when advancing the kernel branch.
 - Audit confirms Binder, SELinux, storage, DMA heaps and pstore enabled. USER_NS and ION not set or unavailable. No Module.symvers; no loadable modules selected. Vendor ABI, five-board mapping and boot image remain unverified. Artifact is not flashable.
+
+## 6.18: boot handoff audit
+- Commit 5c008c0 adds a CI audit of compiled DTB root and chosen properties, bootargs, stdout-path, board/MSM IDs and panel DTB count. Reports are stored under out/audit/handoff/.
+- This is diagnostic only: two upstream panel trees are expected, not five verified vendor board variants. No board IDs, memory addresses or boot images were fabricated.
+- Workflow run for this commit was not yet visible at the time of checking. Verify the next run and inspect handoff reports. Vendor ABI, board mapping, reserved memory safety and boot packaging remain pending. Do not flash test outputs.
