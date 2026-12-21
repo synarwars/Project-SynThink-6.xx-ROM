@@ -13,10 +13,28 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: kernel-6.18
+      - name: Restore compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: beryllium-618-clang18-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            beryllium-618-clang18-
       - name: Install toolchain
         run: |
           sudo apt-get update
-          sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev device-tree-compiler make cpio rsync python3
+          sudo apt-get install -y clang-18 lld-18 llvm-18 ccache gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev device-tree-compiler make cpio rsync python3
+      - name: Set up compiler cache
+        run: |
+          echo "CCACHE_DIR=$HOME/.ccache" >> "$GITHUB_ENV"
+          echo "CCACHE_MAXSIZE=3G" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPRESS=1" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPRESSLEVEL=1" >> "$GITHUB_ENV"
+          echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+          echo "CCACHE_COMPILERCHECK=content" >> "$GITHUB_ENV"
+          echo "KBUILD_BUILD_TIMESTAMP=" >> "$GITHUB_ENV"
+          clang-18 --version
+          ccache --version
       - name: Configure
         run: |
           set -euxo pipefail
@@ -32,16 +50,27 @@ jobs:
               block = block.replace('select MFD_CORE', 'select MFD_CORE\n\tselect REGMAP_IRQ', 1)
           p.write_text(s[:start] + block + s[end:])
           PY
-          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
-          make O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
       - name: Build kernel and DTBs
         run: |
           set -euxo pipefail
-          make -j2 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- Image modules dtbs
+          ccache -z
+          make -j$(nproc) O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
+          make -j$(nproc) O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- qcom/sdm845-xiaomi-beryllium-tianma.dtb qcom/sdm845-xiaomi-beryllium-ebbg.dtb
           test -s out/arch/arm64/boot/Image
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb
+      - name: Compiler cache statistics
+        if: always()
+        run: ccache -s || true
+      - name: Save compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: beryllium-618-clang18-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Upload test outputs (not flashable)
         uses: actions/upload-artifact@v4
         with:
