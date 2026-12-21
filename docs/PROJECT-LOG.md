@@ -149,3 +149,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50925917076 (#28) succeeded, artifact 17490484724. This verifies compilation and handoff audit only, not boot.
 - Commit 853b5a2 adds ARM64 Image magic and header field inspection; reports file size, text offset, image size and flags in out/audit/image-header.txt. Next CI must verify this step.
 - Android boot header, vendor ramdisk, five board variants and vendor ABI remain unverified. No boot image is packaged. Do not flash test artifacts.
+
+## 6.18: build 29 failure and correction
+- Run 50926282343 (#29) failed at Image header validation; compilation and DTB checks completed, artifact upload skipped.
+- The Python byte literal contained an escaped backslash instead of the intended magic byte. Commit 9a9caac uses bytes.fromhex('41524d64') and fixes report newline escaping. This is a CI validation correction, not a kernel boot fix.
+- Run 50926633360 (#30) was queued when checked. Verify its result before claiming success. Vendor ABI, board mapping, boot image and hardware testing remain pending. Do not flash test outputs.
