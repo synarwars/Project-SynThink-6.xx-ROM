@@ -60,7 +60,7 @@ jobs:
           # Android userspace baseline; verify resolved settings in the audit.
           scripts/config --file out/.config -e CGROUPS -e CGROUP_BPF -e BPF_SYSCALL -e BPF
           scripts/config --file out/.config -e TMPFS -e TMPFS_XATTR -e TMPFS_POSIX_ACL -e OVERLAY_FS
-          scripts/config --file out/.config -e SECURITY -e SECURITY_NETWORK -e SECURITY_SELINUX
+          scripts/config --file out/.config -e AUDIT -e AUDITSYSCALL -e SECURITY -e SECURITY_NETWORK -e SECURITY_SELINUX
           scripts/config --file out/.config -e EXT4_FS -e EXT4_FS_SECURITY -e FUSE_FS
           scripts/config --file out/.config -e MD -e BLK_DEV_DM -e DM_VERITY -e DM_CRYPT -e FS_VERITY
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
@@ -68,6 +68,7 @@ jobs:
           grep -qx 'CONFIG_ANDROID_BINDERFS=y' out/.config
           grep -qx 'CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"' out/.config
           grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
+          grep -qx 'CONFIG_SECURITY_SELINUX=y' out/.config
           grep -qx 'CONFIG_PSTORE_RAM=y' out/.config
           grep -qx 'CONFIG_PSTORE_CONSOLE=y' out/.config
           grep -qx 'CONFIG_PSTORE_PMSG=y' out/.config
