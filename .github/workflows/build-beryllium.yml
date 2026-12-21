@@ -213,7 +213,13 @@ jobs:
             clang-18 --version
             cat out/audit/kernel-release.txt
           } > out/audit/build-provenance.txt
-          sha256sum out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/.config out/Module.symvers > out/audit/SHA256SUMS
+          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/.config)
+          if test -s out/Module.symvers; then
+            files+=(out/Module.symvers)
+          else
+            echo "Module.symvers not generated; see module configuration audit" | tee out/audit/module-symvers-status.txt
+          fi
+          sha256sum "${files[@]}" > out/audit/SHA256SUMS
           cat out/audit/build-provenance.txt out/audit/SHA256SUMS
       - name: Upload test outputs (not flashable)
         uses: actions/upload-artifact@v4
