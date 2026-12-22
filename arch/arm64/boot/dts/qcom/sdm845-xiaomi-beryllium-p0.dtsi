@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * Beryllium P0 device layer.
+ *
+ * P0 is the base device description inherited by P1, P2 and MP.
+ * Keep common SoC/peripheral definitions in the shared include until
+ * revision-specific hardware differences are mapped to Linux 6.18.
+ */
+#include "sdm845-xiaomi-beryllium-common.dtsi"
