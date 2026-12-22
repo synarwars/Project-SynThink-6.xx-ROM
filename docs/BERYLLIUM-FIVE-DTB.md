@@ -116,3 +116,12 @@ intersect the XBL range in xbl_static_overlap_candidates. These are
 candidates for review, not automatically errors; dynamic allocations and
 firmware memory maps are not covered. Check the next run's audit artifact.
 No physical boot or Android vendor compatibility has been verified.
+
+## LDO1 handoff and overlap report
+
+Run 50956350111 succeeded with the XBL overlap inventory enabled.
+The workflow now backports regulator-boot-on for PM8998 LDO1, as seen in
+Android common 6.18.33 Beryllium DTS. The voltage limits are unchanged.
+Reference: https://android.googlesource.com/kernel/common/+/refs/tags/android17-6.18.33_r00%5E2..refs/tags/android17-6.18.33_r00/
+This is a targeted upstream-derived change, not a demonstrated fix for the
+POCO logo hang. The new build is queued; no device boot test has occurred.
