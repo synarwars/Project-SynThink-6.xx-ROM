@@ -9,6 +9,10 @@ on:
       - 'include/**'
       - 'kernel/**'
       - 'scripts/**'
+      - 'docs/**'
+      - 'manifests/**'
+      - 'README.md'
+      - 'THIRD_PARTY_NOTICES.md'
       - 'Makefile'
       - 'Kconfig'
       - '.config'
@@ -45,6 +49,35 @@ jobs:
       - name: Checkout this kernel-6.18 revision
         uses: actions/checkout@v4
 
+      - name: Fetch pinned downstream Beryllium reference sources
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/Kaiyaa77Ar/kernel_419_xiaomi_beryllium/1caca3f39a192faeb5c4db761e21cfc6dabeaf2a/arch/arm64/boot/dts"
+          for name in \
+            xiaomi/beryllium/beryllium-p0-v2.dts xiaomi/beryllium/beryllium-p0-v2.1.dts \
+            xiaomi/beryllium/beryllium-p1-v2.1.dts xiaomi/beryllium/beryllium-p2-v2.1.dts \
+            xiaomi/beryllium/beryllium-mp-v2.1.dts \
+            xiaomi/beryllium/beryllium-p0-pinctrl.dtsi xiaomi/beryllium/beryllium-p1-pinctrl.dtsi \
+            xiaomi/beryllium/beryllium-p2-pinctrl.dtsi xiaomi/beryllium/beryllium-mp-pinctrl.dtsi \
+            xiaomi/beryllium/beryllium-p0.dtsi xiaomi/beryllium/beryllium-p1.dtsi \
+            xiaomi/beryllium/beryllium-p2.dtsi xiaomi/beryllium/beryllium-mp.dtsi \
+            xiaomi/beryllium/beryllium-audio-overlay.dtsi \
+            qcom/sdm845-v2.dtsi qcom/sdm845-v2.1.dtsi \
+            qcom/sdm845-pinctrl-overlay.dtsi qcom/sdm845-pmic-overlay.dtsi \
+            qcom/sdm845-sde-display.dtsi \
+            xiaomi/common/base_dts/sdm845.dtsi \
+            xiaomi/common/base_overlay/sdm845-audio-overlay.dtsi \
+            xiaomi/common/base_overlay/sdm845-pmic-overlay.dtsi \
+            xiaomi/common/xiaomi-common-sde-display.dtsi xiaomi/common/xiaomi_common.dtsi \
+            xiaomi/beryllium/beryllium-p0-camera-sensor-mtp.dtsi \
+            xiaomi/beryllium/battery/batterydata-e10-atl-4000mAh.dtsi \
+            xiaomi/beryllium/battery/batterydata-e10-cos-4000mAh.dtsi; do
+            dest="vendor-reference/arch/arm64/boot/dts/$name"
+            mkdir -p "$(dirname "$dest")"
+            curl --fail --location --retry 4 --retry-delay 2 "$base/$name" -o "$dest"
+            test -s "$dest"
+          done
+
       - name: Restore Clang compiler cache
         uses: actions/cache/restore@v4
         with:
@@ -70,7 +103,39 @@ jobs:
           mkdir -p out
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
             CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
-          grep -E '^(CONFIG_ARM64=y|CONFIG_ARCH_QCOM=y|CONFIG_MODULES=y)' out/.config || true
+          # Android userspace baseline and Qualcomm transport/display prerequisites.
+          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
+          scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
+          scripts/config --file out/.config -e CGROUPS -e CGROUP_BPF -e BPF_SYSCALL -e BPF
+          scripts/config --file out/.config -e TMPFS -e TMPFS_XATTR -e TMPFS_POSIX_ACL -e OVERLAY_FS
+          scripts/config --file out/.config -e AUDIT -e AUDITSYSCALL -e SECURITY -e SECURITY_NETWORK -e SECURITY_SELINUX
+          scripts/config --file out/.config -e EXT4_FS -e EXT4_FS_SECURITY -e F2FS_FS -e FUSE_FS
+          scripts/config --file out/.config -e MD -e BLK_DEV_DM -e DM_VERITY -e DM_CRYPT -e FS_VERITY
+          scripts/config --file out/.config -e SECCOMP -e SECCOMP_FILTER -e FS_ENCRYPTION
+          scripts/config --file out/.config -e PSTORE -e PSTORE_RAM -e PSTORE_CONSOLE -e PSTORE_PMSG
+          scripts/config --file out/.config -e ARCH_QCOM -e MAILBOX -e COMMON_CLK -e COMMON_CLK_QCOM -e INTERCONNECT -e INTERCONNECT_QCOM -e REGULATOR
+          scripts/config --file out/.config -e HWSPINLOCK -e HWSPINLOCK_QCOM -e QCOM_SMEM
+          scripts/config --file out/.config -e QCOM_SCM -e QCOM_COMMAND_DB -e QCOM_RPMH -e QCOM_RPMHPD -e REGULATOR_QCOM_RPMH
+          scripts/config --file out/.config -e REMOTEPROC -e QCOM_Q6V5_PAS -e RPMSG -e RPMSG_QCOM_GLINK_SMEM
+          scripts/config --file out/.config -e SCSI -e BLK_DEV_SD -e SCSI_UFSHCD -e SCSI_UFSHCD_PLATFORM -e SCSI_UFS_QCOM
+          scripts/config --file out/.config -e MMC -e MMC_BLOCK -e MMC_SDHCI -e MMC_SDHCI_PLTFM -e MMC_SDHCI_MSM
+          scripts/config --file out/.config -e DRM_MSM -e SPI -e I2C -e INPUT_TOUCHSCREEN
+          scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
+          scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          for opt in ANDROID_BINDER_IPC ANDROID_BINDERFS MODULES MODULE_UNLOAD CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG; do
+            grep -qx "CONFIG_${opt}=y" out/.config || { echo "::error::Required CONFIG_${opt}=y missing after olddefconfig"; exit 1; }
+          done
+          grep -qx 'CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"' out/.config
+          grep -E '^(CONFIG_ARM64=y|CONFIG_ARCH_QCOM=y|CONFIG_MODULES=y)' out/.config
+
+      - name: Inventory pinned vendor source and board inheritance
+        run: |
+          set -euxo pipefail
+          python3 scripts/audit-beryllium-reference.py
+          python3 scripts/audit-five-board-soc-revisions.py
+          python3 scripts/inventory-vendor-board-includes.py
+          python3 scripts/inventory-vendor-panel-power.py
 
       - name: Verify five board inheritance chains
         run: |
@@ -135,6 +200,29 @@ jobs:
             sdm845-beryllium-mp-v2.1-tianma.dtb; do
             test -s "out/arch/arm64/boot/dts/qcom/$file"
           done
+
+      - name: Install DTB audit utilities
+        run: sudo apt-get install -y device-tree-compiler
+
+      - name: Audit all five board and ten panel DTBs
+        run: |
+          set -euxo pipefail
+          python3 scripts/audit-five-board-selection.py
+          python3 scripts/audit-experimental-boards.py
+          python3 scripts/compare-five-board-dtbs.py
+          python3 scripts/audit-panel-supplies.py
+          python3 scripts/audit-xbl-reservation.py
+          python3 scripts/audit-compiled-dtb-memory.py
+          python3 scripts/audit-ramoops-candidate.py --start 0xb0000000 --size 0x600000 out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
+
+      - name: Install and archive kernel modules
+        run: |
+          set -euxo pipefail
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
+          find out/module-staging/lib/modules -type f -name '*.ko*' | sort > out/module-list.txt
+          tar -C out/module-staging --exclude='*/build' --exclude='*/source' -czf out/kernel-modules.tar.gz lib/modules
+          test -s out/kernel-modules.tar.gz
+          echo "Installed modules: $(wc -l < out/module-list.txt)"
 
       - name: Record build outputs and checksums
         if: success()
