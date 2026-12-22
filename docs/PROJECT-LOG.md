@@ -324,3 +324,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - #57 failed at Configure; #58 failed at Stage kernel modules after modules_install succeeded. The shell find expression had double-escaped parentheses, causing a shell syntax error.
 - Fixed shell escaping in workflow commit 6e67bd432ddbf320650888832f1f1bc03b02e8e9. A new run is needed to verify staging and later steps.
 - Five board DTB ports remain pending; current output still contains only two upstream panel DTBs. No bootable or flashable image has been verified.
+
+## Build 59 and next board audit
+- [Build 59](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50948164421) completed successfully, including module staging and artifact upload. This is a test kernel, not a verified boot image.
+- Added scripts/audit-beryllium-reference.py and workflow checkout of vendor reference at 1caca3f39a192faeb5c4db761e21cfc6dabeaf2a. The next build inventories all five root DTS files, their hashes, explicit board IDs and direct includes into out/audit/vendor-reference.json.
+- This is reference collection, not a five-board port. The five DTBs still need actual binding and hardware adaptation; two upstream panel DTBs remain the only compiled variants. No boot test has been performed.
