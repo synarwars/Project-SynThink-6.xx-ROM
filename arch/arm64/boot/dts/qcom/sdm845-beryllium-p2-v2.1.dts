@@ -1,0 +1,14 @@
+// SPDX-License-Identifier: GPL-2.0
+/* Experimental board skeleton; NOT a complete hardware port. */
+/dts-v1/;
+
+#include "sdm845-xiaomi-beryllium-common.dtsi"
+
+/ {
+	model = "Xiaomi Beryllium p2-v2.1 (experimental)";
+	compatible = "xiaomi,beryllium", "qcom,sdm845";
+	qcom,board-id = <62 0>;
+	qcom,msm-id = <321 0x20001>;
+};
+
+/* Panel and touch selection require a validated hardware port. */
