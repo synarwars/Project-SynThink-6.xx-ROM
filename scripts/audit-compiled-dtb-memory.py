@@ -60,6 +60,21 @@ for dtb in files:
                                   "root": root, "reserved_memory": regions,
                                   "overlapping_ranges": overlaps,
                                   "reserved_memory_cells": {"address": ac, "size": sc}}
+# Compare only the properties visible in the compiled root. A collision is
+# a warning, not proof that the bootloader cannot distinguish the trees.
+groups = {}
+for name, tree in report["trees"].items():
+    root = tree["root"]
+    key = tuple(root.get(p) for p in ("qcom,board-id", "qcom,msm-id", "qcom,pmic-id"))
+    groups.setdefault(key, []).append(name)
+report["shared_root_match_properties"] = [
+    {"board_id": key[0], "msm_id": key[1], "pmic_id": key[2], "trees": names}
+    for key, names in groups.items() if len(names) > 1
+]
+report["matching_warning"] = (
+    "These are raw root-property comparisons only. Missing properties are "
+    "not wildcards; bootloader selection and board compatibility remain unverified."
+)
 out = Path("out/audit/compiled-dtb-memory.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=2) + "\n")
