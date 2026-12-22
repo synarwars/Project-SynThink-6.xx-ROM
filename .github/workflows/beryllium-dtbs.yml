@@ -1,0 +1,70 @@
+name: Beryllium Linux 6.18 DTB build
+
+on:
+  push:
+    branches:
+      - kernel-6.18
+    paths:
+      - 'arch/arm64/boot/dts/qcom/**'
+      - 'Documentation/devicetree/bindings/**'
+      - '.github/workflows/beryllium-dtbs.yml'
+  pull_request:
+    branches:
+      - kernel-6.18
+    paths:
+      - 'arch/arm64/boot/dts/qcom/**'
+      - 'Documentation/devicetree/bindings/**'
+      - '.github/workflows/beryllium-dtbs.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beryllium-dtbs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build five Beryllium board DTBs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout kernel source
+        uses: actions/checkout@v4
+
+      - name: Install device-tree build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            bc bison flex gcc-aarch64-linux-gnu make device-tree-compiler
+
+      - name: Configure arm64 kernel
+        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
+
+      - name: Build the five board DTBs
+        run: |
+          set -eux
+          make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.dtb \
+            arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.1.dtb \
+            arch/arm64/boot/dts/qcom/sdm845-beryllium-p1-v2.1.dtb \
+            arch/arm64/boot/dts/qcom/sdm845-beryllium-p2-v2.1.dtb \
+            arch/arm64/boot/dts/qcom/sdm845-beryllium-mp-v2.1.dtb
+          for dtb in \
+            sdm845-beryllium-p0-v2.dtb \
+            sdm845-beryllium-p0-v2.1.dtb \
+            sdm845-beryllium-p1-v2.1.dtb \
+            sdm845-beryllium-p2-v2.1.dtb \
+            sdm845-beryllium-mp-v2.1.dtb; do
+            test -s "arch/arm64/boot/dts/qcom/$dtb"
+            ls -lh "arch/arm64/boot/dts/qcom/$dtb"
+          done
+
+      - name: Upload five DTB artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: beryllium-linux-6.18-five-dtbs
+          path: arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
+          if-no-files-found: error
+          retention-days: 14
