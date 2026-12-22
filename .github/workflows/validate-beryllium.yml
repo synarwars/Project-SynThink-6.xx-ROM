@@ -30,7 +30,7 @@ jobs:
           test -f arch/arm64/configs/sdm845.config
           make O=out ARCH=arm64 sdm845.config
           make O=out ARCH=arm64 olddefconfig
-          make -j1 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+          make -j1 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS=-@ \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
