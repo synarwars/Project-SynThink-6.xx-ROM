@@ -31,11 +31,16 @@ are therefore source-verified; they are not inferred from the local naming.
   not yet composed into five independently selectable board+panel DTBs.
 - Tianma touch uses `novatek,nt36672a-ts`, for which this tree has the
   `novatek-nvt-ts` driver.
-- EBBG touch is declared as `focaltech,ft8719`. No matching FT8719
-  touchscreen driver is currently integrated in this Linux 6.18 tree.
-  The downstream reference contains a Xiaomi Focaltech driver and FT8719
-  firmware/pramboot assets; this implementation needs a deliberate 6.18
-  API port, not just a compatible-string alias.
+- EBBG touch is declared as `focaltech,ft8719`. Linux 6.18 already has
+  FT8719 support in the in-tree `edt-ft5x06` driver (`edt-ft5x06.c`): its OF
+  match table contains `focaltech,ft8719`, and the chip data advertises up to
+  10 touch points. The `edt-ft5x06.yaml` binding also accepts this compatible.
+  A separate Xiaomi-specific touchscreen-driver port is therefore not a
+  prerequisite for basic FT8719 matching. The generic `defconfig` currently
+  selects `CONFIG_TOUCHSCREEN_EDT_FT5X06=m`, so the build/package path must
+  ensure `edt-ft5x06.ko` is installed and loaded, or a Beryllium build config
+  must make it built-in. This does not by itself validate EBBG power/reset
+  sequencing or prove touchscreen operation on hardware.
 
 ## Required work before calling the five DTBs complete
 
@@ -45,8 +50,10 @@ are therefore source-verified; they are not inferred from the local naming.
    display nodes against the downstream board sources and Linux 6.18 bindings.
 3. Define the intended DTB selection scheme for the two display panels and
    five board revisions, then make the build targets match that scheme.
-4. Port and enable the FT8719 touchscreen driver for EBBG, or explicitly
-   exclude EBBG from a supported-boot claim until it exists.
+4. Ensure `CONFIG_TOUCHSCREEN_EDT_FT5X06` is available to the EBBG boot
+   environment (built-in, or packaged and loaded as a module). Validate the
+   EBBG touchscreen regulator, GPIO, IRQ and pinctrl sequencing against
+   hardware before claiming touch support.
 5. Build all intended DTBs and run `dtbs_check`; fix errors before any
    boot-readiness claim. Hardware boot testing is still required.
 
