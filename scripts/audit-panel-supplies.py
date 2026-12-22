@@ -35,8 +35,9 @@ for dtb in files:
             compatible = get(dtb, node, "compatible", "s")
         except subprocess.CalledProcessError:
             continue
-        if compatible in ("ebbg,ft8719", "novatek,nt36672a"):
-            panels.append((node, compatible))
+        matches = set(compatible.split()) & {"ebbg,ft8719", "novatek,nt36672a"}
+        if matches:
+            panels.append((node, ",".join(sorted(matches))))
     if len(panels) != 1:
         raise SystemExit(f"Expected one supported panel in {dtb}: {panels}")
     panel, compatible = panels[0]
