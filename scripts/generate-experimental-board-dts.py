@@ -103,23 +103,23 @@ def fingerprint_pinctrl():
     # Vendor P0 FPC reset states, inherited by all five roots. Keep the
     # vendor driver node separate: upstream driver availability is unverified.
     source = (reference / "beryllium-p0-pinctrl.dtsi").read_text()
-    source = re.sub(r'/\\*.*?\\*/|//[^\\n]*', '', source, flags=re.S)
-    result = "\\n&tlmm {\\n"
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    result = "\n&tlmm {\n"
     for label, suffix, level in (("msm_gpio_37", "reset", "output-low"),
                                   ("msm_gpio_37_output_high", "active", "output-high")):
-        match = re.search(r'\\b' + label + r':\\s*[\\w-]+\\s*\\{\\s*mux\\s*\\{([^{}]*)\\};\\s*config\\s*\\{([^{}]*)\\};\\s*\\};', source)
+        match = re.search(r'\b' + label + r':\s*[\w-]+\s*\{\s*mux\s*\{([^{}]*)\};\s*config\s*\{([^{}]*)\};\s*\};', source)
         if not match:
             raise SystemExit("Missing vendor FPC state: " + label)
         mux, config = match.groups()
-        if not (all(re.search(r'pins\\s*=\\s*"gpio37"\\s*;', part) for part in (mux, config))
-                and re.search(r'function\\s*=\\s*"gpio"\\s*;', mux)
-                and re.search(r'drive-strength\\s*=\\s*<\\s*2\\s*>', config)
-                and re.search(r'bias-disable\\s*;', config)
-                and re.search(r'\\b' + level + r'\\s*;', config)):
+        if not (all(re.search(r'pins\s*=\s*"gpio37"\s*;', part) for part in (mux, config))
+                and re.search(r'function\s*=\s*"gpio"\s*;', mux)
+                and re.search(r'drive-strength\s*=\s*<\s*2\s*>', config)
+                and re.search(r'bias-disable\s*;', config)
+                and re.search(r'\b' + level + r'\s*;', config)):
             raise SystemExit("Unexpected vendor FPC state: " + label)
-        result += f'    synthink_fpc_{suffix}: synthink-fpc-{suffix}-state {{\\n'
-        result += f'        pins = "gpio37"; function = "gpio"; drive-strength = <2>; bias-disable; {level};\\n    }};\\n'
-    return result + "};\\n"
+        result += f'    synthink_fpc_{suffix}: synthink-fpc-{suffix}-state {{\n'
+        result += f'        pins = "gpio37"; function = "gpio"; drive-strength = <2>; bias-disable; {level};\n    }};\n'
+    return result + "};\n"
 
 fingerprint_states = fingerprint_pinctrl()
 
