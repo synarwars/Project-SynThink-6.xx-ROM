@@ -11,9 +11,9 @@
 /*
  * P0 board rails confirmed in the downstream Beryllium device tree.
  * Keep these as fixed regulators: the GPIOs are board-controlled enables,
- * while the downstream tree does not specify reliable voltage constraints.
+ * with the panel rail voltages taken from the downstream panel definitions.
  */
- / {
+/ {
 	disp_vci_vreg: regulator-display-vci {
 		compatible = "regulator-fixed";
 		regulator-name = "disp_vci_vreg";
