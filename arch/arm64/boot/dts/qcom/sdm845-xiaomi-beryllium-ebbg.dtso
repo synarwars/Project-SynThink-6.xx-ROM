@@ -21,6 +21,8 @@
 		target = <&i2c14>;
 
 		__overlay__ {
+			#address-cells = <1>;
+			#size-cells = <0>;
 			status = "okay";
 
 			touchscreen@38 {
