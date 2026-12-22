@@ -45,6 +45,10 @@ for dtb in files:
                 size = number(reg[i+a:i+a+s])
                 regions.append({"node": child, "start": hex(start), "size": hex(size),
                                 "end_exclusive": hex(start + size)})
+    if not ac or not sc:
+        raise SystemExit(f"Missing reserved-memory cell sizes: {dtb}")
+    if not regions:
+        raise SystemExit(f"No static reserved-memory regions decoded: {dtb}")
     overlaps = []
     for i, x in enumerate(regions):
         for y in regions[i+1:]:
