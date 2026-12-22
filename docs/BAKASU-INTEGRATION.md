@@ -34,6 +34,8 @@ CONFIG_KSU_MANUAL_HOOK=y
 CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK=n
 CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK=n
 CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK=y
+CONFIG_DEBUG_KERNEL=y
+CONFIG_KALLSYMS=y
 CONFIG_KALLSYMS_ALL=y
 ```
 
@@ -47,7 +49,7 @@ CONFIG_KALLSYMS_ALL=y
 
 ## CI and device validation
 
-The CI workflow checks the resolved Kconfig values after `olddefconfig` and builds the kernel. A green compile is still required to establish source/compiler/linker compatibility. It does not prove that the kernel boots on a POCO F1, that root access works on-device, or that the debug Manager is version-matched at runtime. Those require installation and testing on hardware with a recovery/rollback path.
+The CI workflow checks the pinned BakaSU submodule SHA, verifies that the drivers/kernelsu symlink resolves to KernelSU/kernel, checks the resolved Kconfig values after `olddefconfig`, and then builds the kernel. `CONFIG_KALLSYMS_ALL` requires both `CONFIG_DEBUG_KERNEL` and `CONFIG_KALLSYMS`. A green compile is still required to establish source/compiler/linker compatibility. It does not prove that the kernel boots on a POCO F1, that root access works on-device, or that the debug Manager is version-matched at runtime. Those require installation and testing on hardware with a recovery/rollback path.
 
 ## Upstream references
 
