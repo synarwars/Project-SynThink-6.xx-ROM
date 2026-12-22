@@ -284,3 +284,12 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Result for both EBBG and Tianma DTBs: no overlap with any fixed `/reserved-memory/reg` range. The report enumerates HYP, XBL, AOP, SMEM, QSEECom, camera, IPA, GPU, framebuffer and memory carveouts. Audit artifact: `beryllium-6.18-memory-audit`, artifact ID 17499267577, 672 bytes.
 - Safety boundary: no-overlap is not proof of safe RAM. The compiled upstream DTS uses a `/memory@80000000` placeholder with a zero-sized reg; this audit does not establish actual DRAM bounds, bootloader dynamic carveouts, FDT header memreserve entries, or secure-world ownership. Therefore ramoops remains disabled and the candidate address is not approved for use.
 - Workflow was updated to run on pushes limited to the audit workflow/script, while retaining manual dispatch. This lets the audit execute without user action and without triggering a kernel build.
+
+
+## 6.18 boot compatibility audit from Build #52 artifact
+- ARM64 Image header audit passes structurally: text_offset `0x80000`, image_size `0x1690000`, flags `0xa`; this only validates the ARM64 Image header, not Android boot.img compatibility.
+- No Android boot image was packaged; vendor ramdisk, boot header, bootconfig, AVB, bootloader DTB handoff and physical boot remain unverified.
+- EBBG and Tianma DTBs both expose `qcom,board-id = <0x45 0>` and `qcom,msm-id = <0x141 0x20001>`. These are the two compiled upstream panel DTBs, not a verified map of all vendor board revisions. Do not infer five board variants from this.
+- Android-oriented config includes Binder/BinderFS, SELinux, seccomp, namespaces, overlayfs, dm-verity, F2FS/ext4, UFS/QCOM, MMC/SDHCI-MSM, DRM_MSM, QCOM SCM/RPMH, Q6V5 PAS, GLINK SMEM, Novatek and EDT touchscreen drivers; source/config presence is not proof of vendor HAL/firmware ABI compatibility.
+- `CONFIG_MODULES=y`, `CONFIG_MODULE_UNLOAD=y`; `CONFIG_MODVERSIONS` is not enabled in the resolved config, and the artifact has an empty module list (no `.ko` payload). This is a material compatibility blocker if ArrowOS 13 relies on prebuilt vendor modules. Do not claim module ABI compatibility.
+- Next engineering gate is to obtain/derive the exact ArrowOS 13 vendor boot/module expectations from the existing ROM source and compare them to this config. Only then decide which options must be built-in, which vendor modules are required, and whether module versioning/signing policy must match. No blind config changes or new kernel build until that comparison is grounded.
