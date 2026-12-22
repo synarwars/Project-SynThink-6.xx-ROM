@@ -6,7 +6,7 @@
 
 / {
 	model = "Xiaomi Beryllium p0-v2 (experimental)";
-	compatible = "xiaomi,beryllium", "qcom,sdm845";
+	compatible = "xiaomi,beryllium", "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
 	qcom,board-id = <60 0>;
 	qcom,msm-id = <321 0x20000>;
 };
