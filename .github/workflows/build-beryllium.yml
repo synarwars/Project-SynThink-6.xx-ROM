@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 8f94c99f8735d4746208ef26c3246b8008f251b1 # kernel-6.18 tested snapshot
+          ref: d19ba9f41167ddcbc2b28d8abaa5b112631ef6ac # kernel-6.18 five-board snapshot
       - name: Checkout project audit tools
         uses: actions/checkout@v4
         with:
