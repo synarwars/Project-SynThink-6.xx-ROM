@@ -223,7 +223,12 @@ jobs:
           import subprocess
           from pathlib import Path
           def get(dtb, *args):
-              return subprocess.check_output(['fdtget', *args[:1], str(dtb), *args[1:]], text=True, stderr=subprocess.DEVNULL).strip()
+              # fdtget syntax is: fdtget [options] DTB NODE [PROPERTY].
+              if args[0] == '-t':
+                  command = ['fdtget', '-t', args[1], str(dtb), *args[2:]]
+              else:
+                  command = ['fdtget', args[0], str(dtb), *args[1:]]
+              return subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL).strip()
           def walk(dtb, node):
               yield node
               children = get(dtb, '-l', node).splitlines()
@@ -245,8 +250,11 @@ jobs:
                   except subprocess.CalledProcessError:
                       status = 'okay (default)'
                   lines.append(f'{node} | {compatible} | status={status}')
+              if not inventory:
+                  raise RuntimeError(f'No compatible properties could be read from {dtb}; DTB audit is invalid')
               Path('out/audit/input-display', dtb.stem + '-all-compatible.txt').write_text('\n'.join(inventory) + '\n')
-              if len(lines) == 1:
+              lines.insert(1, f'Compatible properties discovered: {len(inventory)}')
+              if len(lines) == 2:
                   lines.append('No matching compatible nodes; inspect full DTB decompilation.')
               Path('out/audit/input-display', dtb.stem + '.txt').write_text('\n'.join(lines) + '\n')
               print('\n'.join(lines))
