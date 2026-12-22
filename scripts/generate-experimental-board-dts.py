@@ -74,6 +74,32 @@ def touchscreen_pinctrl():
 
 touch_states = touchscreen_pinctrl()
 
+def display_pinctrl():
+    # Translate the shared vendor SDE DSI pin group to upstream pinctrl.
+    source = (reference / "beryllium-p0-pinctrl.dtsi").read_text()
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    result = "\n&tlmm {\n"
+    for name, drive, bias in (("active", 8, "bias-disable"),
+                              ("suspend", 2, "bias-pull-down")):
+        label = "sde_dsi_" + name
+        match = re.search(r'\b' + label + r':\s*[\w-]+\s*\{\s*mux\s*\{([^{}]*)\};\s*config\s*\{([^{}]*)\};\s*\};', source)
+        if not match:
+            raise SystemExit("Missing vendor display state: " + label)
+        mux, config = match.groups()
+        pins = r'pins\s*=\s*"gpio6"\s*,\s*"gpio10"\s*;'
+        if not (re.search(pins, mux) and re.search(pins, config)
+                and re.search(r'function\s*=\s*"gpio"\s*;', mux)
+                and re.search(r'drive-strength\s*=\s*<\s*' + str(drive) + r'\s*>', config)
+                and re.search(r'\b' + bias + r'(?:\s*=\s*<\s*0\s*>)?\s*;', config)):
+            raise SystemExit("Unexpected vendor display state: " + label)
+        result += f'    synthink_dsi_{name}: synthink-dsi-{name}-state {{\n'
+        result += f'        pins = "gpio6", "gpio10"; function = "gpio";\n'
+        result += f'        drive-strength = <{drive}>; {bias};\n    }};\n'
+    return result + "};\n&mdss_dsi0 {\n    pinctrl-names = \"default\", \"sleep\";\n    pinctrl-0 = <&synthink_dsi_active>;\n    pinctrl-1 = <&synthink_dsi_suspend>;\n};\n"
+
+display_states = display_pinctrl()
+
+
 d = Path("arch/arm64/boot/dts/qcom")
 boards = [("p0-v2", 60), ("p0-v2.1", 60), ("p1-v2.1", 61),
           ("p2-v2.1", 62), ("mp-v2.1", 69)]
@@ -106,7 +132,7 @@ for panel in ("ebbg", "tianma"):
             if text.count(token) != 1:
                 raise SystemExit("Unexpected upstream touchscreen reference: " + token)
             text = text.replace(token, "&synthink_" + state)
-        text += touch_states
+        text += touch_states + display_states
         path.write_text(text.replace("VENDOR_MODEL", vendor_model).replace("PANEL", panel).replace("<ID 0>", "<%d 0>" % board_id))
         names.append(name + ".dtb")
 Path("out").mkdir(exist_ok=True)
