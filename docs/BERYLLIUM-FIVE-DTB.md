@@ -263,3 +263,16 @@ start-delay-us; the generated node uses the upstream startup-delay-us spelling.
 This is an explicit translation, not proof of equivalent vendor behavior.
 No panel consumer has been connected to these rails yet: the upstream panel
 binding and driver must be checked before wiring supplies. Do not flash.
+
+### Panel supply audit
+
+The build now inventories the resolved panel vddio, vddpos and vddneg
+phandles in all ten experimental board/panel combinations. Reports are
+under out/audit/panel-supplies in the test artifact. The vendor-derived
+VCI and VDDIO fixed regulators are present but are not connected to the
+upstream panel consumer. Do not equate these rails with the upstream
+panel supplies without checking the vendor power sequence and schematic.
+The upstream panel driver requests vddio, vddpos and vddneg; its existing
+references are retained. A successful audit is not evidence of a bootable
+or electrically validated display configuration. No flashable image is
+produced by this workflow.
