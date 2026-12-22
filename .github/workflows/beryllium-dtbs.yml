@@ -45,6 +45,8 @@ jobs:
     steps:
       - name: Checkout this kernel-6.18 revision
         uses: actions/checkout@v4
+        with:
+          submodules: recursive
 
       - name: Restore Clang compiler cache
         uses: actions/cache/restore@v4
@@ -138,6 +140,8 @@ jobs:
           mkdir -p out
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
+          # BakaSU: kernel 6.18 requires manual setresuid and sys_read hooks.
+          scripts/config --file out/.config -e KSU -e KSU_MANUAL_HOOK -d KSU_MANUAL_HOOK_AUTO_SETUID_HOOK -d KSU_MANUAL_HOOK_AUTO_INITRC_HOOK -e KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
           # Restore every module request from the SDM845 fragment before Kconfig resolution.
           python3 - <<'PY'
           from pathlib import Path
@@ -169,6 +173,11 @@ jobs:
           scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
           scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          grep -qx 'CONFIG_KSU=y' out/.config
+          grep -qx 'CONFIG_KSU_MANUAL_HOOK=y' out/.config
+          grep -qx 'CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK=y' out/.config
+          ! grep -qx 'CONFIG_KSU_MANUAL_HOOK_AUTO_SETUID_HOOK=y' out/.config
+          ! grep -qx 'CONFIG_KSU_MANUAL_HOOK_AUTO_INITRC_HOOK=y' out/.config
           for opt in ANDROID_BINDER_IPC ANDROID_BINDERFS MODULES MODULE_UNLOAD REGMAP_IRQ CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK RPMSG_QCOM_GLINK_SMEM QCOM_Q6V5_PAS INPUT_TOUCHSCREEN; do
             grep -qx "CONFIG_${opt}=y" out/.config || { echo "::error::Required CONFIG_${opt}=y missing after olddefconfig"; exit 1; }
           done

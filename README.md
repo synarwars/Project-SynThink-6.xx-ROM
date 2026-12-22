@@ -59,3 +59,15 @@ The historical ramoops candidate `0xb0000000..0xb0600000` was checked against st
 - AOSP manifest: https://android.googlesource.com/platform/manifest
 
 AOSPM is inactive; its device configuration is not proof of Android 13 or Linux 6.18 compatibility. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The manifest in this repository is an integration input, not a complete ROM source mirror.
+
+
+## BakaSU integration — kernel-6.18
+
+BakaSU is pinned as a Git submodule at `KernelSU`; `drivers/kernelsu` links to its `kernel/` directory following the upstream setup layout. CI checks out the submodule recursively.
+
+This Linux 6.18 port selects **Manual Hook** mode. It enables `CONFIG_KSU=y`, `CONFIG_KSU_MANUAL_HOOK=y`, and the input-handler auto hook. The LSM auto hooks for setuid and init.rc are disabled because BakaSU documents that they are unsupported on kernels >= 6.8. The corresponding `__sys_setresuid` and `read` hooks are patched manually, together with execveat, faccessat, stat and reboot hooks.
+
+BakaSU pin: `fa2d5e6d9b12ad1afea5e3c36463aca3ef6b42cd`.  
+Manager debug artifact: https://nightly.link/Baka-SU/BakaSU/workflows/build-manager/main/Manager-debug.zip
+
+Source integration is not a boot or device validation. SUSFS is intentionally not enabled here; it requires a separate kernel-side compatibility patch set.
