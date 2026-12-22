@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py']
 permissions:
   contents: read
 jobs:
@@ -377,6 +377,8 @@ jobs:
           PY
       - name: Verify experimental board IDs
         run: python3 project-tools/scripts/audit-experimental-boards.py
+      - name: Verify compiled XBL reservation
+        run: python3 project-tools/scripts/audit-xbl-reservation.py
       - name: Inventory compiled DTB memory ranges
         run: python3 project-tools/scripts/audit-compiled-dtb-memory.py
       - name: Audit boot handoff metadata
