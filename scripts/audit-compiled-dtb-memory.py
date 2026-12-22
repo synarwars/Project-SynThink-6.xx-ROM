@@ -22,7 +22,8 @@ def number(values):
         n = (n << 32) | v
     return n
 
-files = sorted(Path("out/arch/arm64/boot/dts/qcom").glob("sdm845-xiaomi-beryllium-*.dtb"))
+base = Path("out/arch/arm64/boot/dts/qcom")
+files = sorted(base.glob("sdm845-xiaomi-beryllium-*.dtb")) + sorted(base.glob("sdm845-beryllium-experimental-*.dtb"))
 if not files:
     raise SystemExit("No Beryllium DTBs found")
 report = {"warning": "Compiled tree inventory only; not a bootloader match or hardware validation.", "trees": {}}
