@@ -64,8 +64,11 @@ def root_properties(path):
     text = path.read_text()
     result = {}
     for prop in ("model", "compatible", "qcom,board-id", "qcom,msm-id", "qcom,pmic-id"):
-        match = re.search(r"(?m)^\\s*" + re.escape(prop) + r"\\s*=\\s*([^;]+);", text)
+        match = re.search(r"(?m)^\s*" + re.escape(prop) + r"\s*=\s*([^;]+);", text)
         result[prop] = match.group(1).strip() if match else None
+    for required in ("model", "compatible", "qcom,board-id"):
+        if result[required] is None:
+            raise SystemExit(f"Missing root property {required} in {path}")
     return result
 
 report["root_properties"] = {name: root_properties(boards / name) for name in names}
