@@ -255,3 +255,23 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Inspected `novatek-nvt-ts.c`: it contains OF match `novatek,nt36672a-ts`, matching the Tianma DTB touchscreen node. `TOUCHSCREEN_NOVATEK_NVT_TS` is the requested driver symbol.
 - This confirms source-level OF match coverage only. It does not establish firmware availability, GPIO/IRQ correctness on a specific board, input behavior, vendor ABI, or hardware operation.
 - Build #52 (run 50943622875) was in progress at last check after checkout/cache restore; final build and artifact size still pending.
+
+
+## 6.18: build 52 passed; artifact cleanup verified
+- Run #52 (50943622875) completed successfully from workflow commit b8f9a996 and kernel source snapshot 8f94c99f8735d4746208ef26c3246b8008f251b1. Kernel release: 6.18.2-sdm845-g8f94c99f8735-dirty; Clang 18.1.8.
+- Image size: 23,196,160 bytes. Image SHA-256: 46017768a578052330b68d7338d82ebe7b630c6401141f9038339eee9b821550. EBBG and Tianma DTB hashes remain b667630eac79c4cd6d0419d2845f472266a7c669036ec85082291716f036de33 and a0457767990a0fa288f2554e39032dd7a38f804eb64645c9db690c0e71ca8fd2. Module.symvers was generated; CONFIG_MODULES=y and CONFIG_MODULE_UNLOAD=y.
+- Artifact 17499455821 contains 31 files and is 10,170,843 bytes, versus 756,578,215 bytes for #42. The module-staging tree is excluded. Artifact ZIP SHA-256: bee58630454cae48eddd7bc1cd8f46c65d3029f7e5c5bf5fc41a521f9f083056.
+- ccache: 2,414 hits / 2,415 cacheable calls (99.96%); only one cache miss. This confirms the restored workflow and artifact cleanup; it is not a new source-level kernel feature or hardware test.
+- Resolved platform config confirms UFS/QCOM, MMC/SDHCI-MSM, DRM_MSM, SCM/RPMH, Q6V5 PAS, RPMSG GLINK SMEM, Novatek and EDT touchscreen drivers are built in. No drivers are currently selected as loadable modules. Vendor module integration remains open.
+- Compiled DTB audit confirms two upstream variants only. Vendor board mapping, vendor ABI, boot image/ramdisk, and hardware boot remain unverified.
+
+## 6.18 memory-map follow-up: historical device ramoops evidence
+- Retrieved the user's existing historical `dt2w-live(1).txt` boot log from the project Library. It identifies Linux 5.4.302-SynThink on "Xiaomi Technologies, Inc. Beryllium MP v2.1" and reports the active display parameter `dsi_tianma_fhd_nt36672a_video_display`.
+- The same successful boot log reports `pstore: Registered ramoops as persistent store backend` and `ramoops: using 0x600000@0xb0000000`; the kernel command line includes `ramoops_memreserve=4M`. This is direct historical device evidence, more useful than guessing a generic address.
+- Important limitation: this is a 5.4.302 boot log, not the current ArrowOS 13 vendor DTB or the 6.18 boot handoff. The log's printed reserved CMA pools do not establish all firmware/secure-world ownership. Do not add a ramoops node or reserve 0xb0000000 in 6.18 on this evidence alone.
+- Added `scripts/audit-ramoops-candidate.py` and the manual workflow `.github/workflows/audit-memory-map.yml`. It downloads an existing test artifact (default #52) and checks candidate range 0xb0000000..0xb0600000 against fixed `/reserved-memory/reg` entries in both DTBs. It does not compile the kernel or change the DTBs. A no-overlap result is only a collision screen, not a safety approval.
+- Next: run the artifact-only audit, then reconcile the candidate with vendor board DTS/DTB, full physical memory map, bootloader carveouts and secure-world reservations before enabling ramoops.
+
+## Build efficiency decision
+- Build #52's ccache result was 99.96% hits. Keep source/config builds separate from documentation and artifact audits. The new memory-audit workflow uses the already-uploaded artifact and does not invoke the kernel compiler.
+- Do not start another full kernel build unless kernel source, resolved config, toolchain, or build dependencies materially change.
