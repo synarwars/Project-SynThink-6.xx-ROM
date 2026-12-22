@@ -24,6 +24,7 @@ jobs:
           repository: Kaiyaa77Ar/kernel_419_xiaomi_beryllium
           ref: 1caca3f39a192faeb5c4db761e21cfc6dabeaf2a
           path: vendor-reference
+          submodules: false
           sparse-checkout: |
             arch/arm64/boot/dts/xiaomi/beryllium
           persist-credentials: false
