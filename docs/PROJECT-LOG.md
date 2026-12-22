@@ -355,3 +355,7 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - The reference root files confirm P0 v2 and P0 v2.1 both use board-id <60 0> and share the P0 board and pinctrl includes; their SoC includes differ (sdm845-v2.dtsi vs sdm845-v2.1.dtsi). P1/P2/MP use 61/62/69 respectively.
 - The audit now records root properties, shared IDs and P0 include differences. This is not a hardware port or proof of bootloader matching. The complete inherited matching tuple and downstream binding conversion remain unresolved.
 - Next run must verify the updated audit. Five 6.18 board DTBs remain unimplemented; do not flash the current artifacts.
+
+## Build 85: panel audit selection fix
+
+Run 50985843064 failed in the final audit with "Expected ten panel DTBs, got 15". The glob also matched the five base board DTBs. Commit 4772826 selects the ten explicit board/panel combinations and checks each output exists and is nonempty. The five base DTBs remain included in the separate 15-output handoff count. A new CI run is required to verify the fix; no hardware boot or vendor compatibility is established.
