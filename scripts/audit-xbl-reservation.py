@@ -7,8 +7,8 @@ import subprocess
 from pathlib import Path
 
 base = Path("out/arch/arm64/boot/dts/qcom")
-files = sorted(base.glob("sdm845-xiaomi-beryllium-*.dtb")) + sorted(base.glob("sdm845-beryllium-experimental-*.dtb"))
-if len(files) != 12:
+files = sorted(base.glob("sdm845-xiaomi-beryllium-*.dtb")) + sorted(base.glob("sdm845-beryllium-*.dtb"))
+if len(files) != 15:
     raise SystemExit(f"Expected 12 DTBs, got {len(files)}")
 
 def read(dtb, node, prop):
