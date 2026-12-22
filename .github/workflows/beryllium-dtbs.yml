@@ -99,20 +99,6 @@ jobs:
           ccache --version
           mkdir -p out
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
-          # The MAX77705 MFD driver needs REGMAP_IRQ in this source revision.
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path('drivers/mfd/Kconfig')
-          s = p.read_text()
-          start = s.index('config MFD_MAX77705' + chr(10))
-          end = s.index(chr(10) + 'config ', start + 1)
-          block = s[start:end]
-          if 'select REGMAP_IRQ' not in block:
-              if 'select MFD_CORE' not in block:
-                  raise SystemExit('Unexpected MFD_MAX77705 Kconfig block')
-              block = block.replace('select MFD_CORE', 'select MFD_CORE' + chr(10) + chr(9) + 'select REGMAP_IRQ', 1)
-              p.write_text(s[:start] + block + s[end:])
-          PY
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
           # Restore every module request from the SDM845 fragment before Kconfig resolution.
           python3 - <<'PY'
