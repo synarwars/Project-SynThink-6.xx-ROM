@@ -227,3 +227,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Image and both panel DTBs compiled. Image SHA-256 a7428d30eb99ebe8bc1a0301d3ce511df14f98c1da1e9ec2b3f27917de329ad7; EBBG DTB b667630eac79c4cd6d0419d2845f472266a7c669036ec85082291716f036de33; Tianma DTB a0457767990a0fa288f2554e39032dd7a38f804eb64645c9db690c0e71ca8fd2.
 - Artifact 17497938903 uploaded at 756,578,215 bytes. Inspection found modules_install build/source symlinks caused the uploader to traverse the kernel source/build tree (107,526 files). Commit f54b060 removes those symlinks after modules_install and records module metadata separately to keep the next artifact focused. Verify the next run and artifact size.
 - Still not a flashable boot image. Android vendor ramdisk/header, vendor ABI, exact board mapping, safe hardware memory reservations and device boot remain unverified. Do not flash this test artifact.
+
+
+## CI follow-up: build 43 workflow syntax failure and repair
+- Run 50942628192 (#43) failed before job creation (no job records), caused by an incomplete module-staging conditional introduced during artifact cleanup. No compilation was attempted.
+- Commit 33ffa8a restores the complete CONFIG_*=m conditional while retaining removal of the build/source symlinks. The push should trigger #44; inspect its workflow result and artifact size before treating cleanup as verified.
+- Build #42 remains the latest successful compile. No bootable image or hardware validation is available.
