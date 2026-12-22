@@ -60,7 +60,7 @@ jobs:
           from pathlib import Path
           import re, subprocess
           fragment = Path('arch/arm64/configs/sdm845.config').read_text()
-          symbols = sorted(set(re.findall(r'^CONFIG_([A-Z0-9_]+)=m(?:\\s|$)', fragment, re.M)))
+          symbols = sorted({line.split('=')[0][7:] for line in fragment.splitlines() if line.startswith('CONFIG_') and line.endswith('=m')})
           if not symbols:
               raise SystemExit('No module requests found in sdm845.config')
           for symbol in symbols:
