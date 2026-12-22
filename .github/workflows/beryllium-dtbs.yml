@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build five Beryllium board DTBs and both panel overlays
+    name: Build five Beryllium boards and ten panel combinations
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -42,7 +42,7 @@ jobs:
       - name: Configure arm64 kernel
         run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
 
-      - name: Build the five board DTBs and panel overlays
+      - name: Build five board DTBs, panel overlays, and combinations
         run: |
           set -eux
           make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
@@ -52,29 +52,44 @@ jobs:
             qcom/sdm845-beryllium-p2-v2.1.dtb \
             qcom/sdm845-beryllium-mp-v2.1.dtb \
             qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
-            qcom/sdm845-xiaomi-beryllium-tianma.dtbo
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo \
+            qcom/sdm845-beryllium-p0-v2-ebbg.dtb \
+            qcom/sdm845-beryllium-p0-v2-tianma.dtb \
+            qcom/sdm845-beryllium-p0-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p0-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-p1-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p1-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-p2-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p2-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
 
-          for dtb in \
+          for artifact in \
             sdm845-beryllium-p0-v2.dtb \
             sdm845-beryllium-p0-v2.1.dtb \
             sdm845-beryllium-p1-v2.1.dtb \
             sdm845-beryllium-p2-v2.1.dtb \
-            sdm845-beryllium-mp-v2.1.dtb; do
-            test -s "arch/arm64/boot/dts/qcom/$dtb"
-            ls -lh "arch/arm64/boot/dts/qcom/$dtb"
-          done
-
-          for dtbo in \
+            sdm845-beryllium-mp-v2.1.dtb \
             sdm845-xiaomi-beryllium-ebbg.dtbo \
-            sdm845-xiaomi-beryllium-tianma.dtbo; do
-            test -s "arch/arm64/boot/dts/qcom/$dtbo"
-            ls -lh "arch/arm64/boot/dts/qcom/$dtbo"
+            sdm845-xiaomi-beryllium-tianma.dtbo \
+            sdm845-beryllium-p0-v2-ebbg.dtb \
+            sdm845-beryllium-p0-v2-tianma.dtb \
+            sdm845-beryllium-p0-v2.1-ebbg.dtb \
+            sdm845-beryllium-p0-v2.1-tianma.dtb \
+            sdm845-beryllium-p1-v2.1-ebbg.dtb \
+            sdm845-beryllium-p1-v2.1-tianma.dtb \
+            sdm845-beryllium-p2-v2.1-ebbg.dtb \
+            sdm845-beryllium-p2-v2.1-tianma.dtb \
+            sdm845-beryllium-mp-v2.1-ebbg.dtb \
+            sdm845-beryllium-mp-v2.1-tianma.dtb; do
+            test -s "arch/arm64/boot/dts/qcom/$artifact"
+            ls -lh "arch/arm64/boot/dts/qcom/$artifact"
           done
 
-      - name: Upload DTB and DTBO artifacts
+      - name: Upload Beryllium DTB and DTBO artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: beryllium-linux-6.18-dtbs-and-panel-overlays
+          name: beryllium-linux-6.18-five-boards-ten-panel-combinations
           path: |
             arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
             arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
