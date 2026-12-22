@@ -42,6 +42,19 @@ jobs:
       - name: Configure arm64 kernel
         run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
 
+      - name: Verify Beryllium board revision include chain
+        run: |
+          set -eux
+          grep -F '#include "sdm845-xiaomi-beryllium-p0.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.dts
+          grep -F '#include "sdm845-xiaomi-beryllium-p0.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.1.dts
+          grep -F '#include "sdm845-xiaomi-beryllium-p1.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p1-v2.1.dts
+          grep -F '#include "sdm845-xiaomi-beryllium-p2.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p2-v2.1.dts
+          grep -F '#include "sdm845-xiaomi-beryllium-mp.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-mp-v2.1.dts
+          grep -F '#include "sdm845-xiaomi-beryllium-common.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p0.dtsi
+          grep -F '#include "sdm845-xiaomi-beryllium-p0.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p1.dtsi
+          grep -F '#include "sdm845-xiaomi-beryllium-p1.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p2.dtsi
+          grep -F '#include "sdm845-xiaomi-beryllium-p2.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-mp.dtsi
+
       - name: Build five board DTBs, panel overlays, and combinations
         run: |
           set -eux
