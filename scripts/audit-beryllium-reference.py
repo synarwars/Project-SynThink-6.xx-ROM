@@ -48,13 +48,13 @@ def walk(start):
             continue
         visited.add(path)
         for name in include_pattern.findall(path.read_text()):
-            candidates = [path.parent / name, root / name, root / "include" / name]
-            found = next((p for p in candidates if p.is_file()), None)
+            candidates = [(path.parent / name).resolve(), (root / name).resolve(), (root / "include" / name).resolve()]
+            found = next((p for p in candidates if p.is_relative_to(root.resolve()) and p.is_file()), None)
             if found is None:
                 unresolved.add(name)
             else:
                 pending.append(found)
-    return {"available_files": sorted(str(p.relative_to(root)) for p in visited),
+    return {"available_files": sorted(str(p.resolve().relative_to(root.resolve())) for p in visited),
             "unresolved_in_reference_subset": sorted(unresolved)}
 report["include_closure"] = {name: walk(name) for name in names}
 
