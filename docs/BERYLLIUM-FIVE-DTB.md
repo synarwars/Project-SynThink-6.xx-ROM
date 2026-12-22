@@ -298,3 +298,14 @@ This is source data, not an implemented power sequence. EBBG has additional
 post-on and pre-off delays compared with Tianma. The upstream panel drivers
 and regulator providers still need review before any sequencing change.
 No rail mapping, voltage, or boot packaging is changed. Do not flash.
+
+### Panel regulator constraints follow-up
+
+Runs #119 and #120 succeeded (build only). The next build expands each
+compiled panel supply report with provider voltage/current constraints and
+boot-on/always-on flags. Missing properties are reported, not inferred.
+The upstream v6.18 EBBG and NT36672A drivers use regulator_bulk_enable;
+this does not implement the vendor's per-entry post-on/pre-off delays.
+Their supply names are vddio/vddpos/vddneg. Vendor tables use vddio/lab/ibb.
+The existing mapping is unchanged; electrical equivalence and sequencing
+are still unverified. No flashable image is produced.
