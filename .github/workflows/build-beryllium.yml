@@ -243,8 +243,8 @@ jobs:
                   except subprocess.CalledProcessError:
                       status = 'okay (default)'
                   lines.append(f'{node} | {compatible} | status={status}')
-              Path('out/audit/input-display', dtb.stem + '.txt').write_text('\\n'.join(lines) + '\\n')
-              print('\\n'.join(lines))
+              Path('out/audit/input-display', dtb.stem + '.txt').write_text('\n'.join(lines) + '\n')
+              print('\n'.join(lines))
           PY
       - name: Audit platform driver configuration
         run: |
