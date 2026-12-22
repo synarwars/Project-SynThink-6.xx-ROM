@@ -48,6 +48,15 @@ for dtb in files:
             raise SystemExit(f"Unresolved {prop} in {dtb}")
         target = handles[int(value[0], 16)]
         report.append(f"{prop} -> {target}")
+        for field in ("regulator-min-microvolt", "regulator-max-microvolt",
+                      "regulator-min-microamp", "regulator-max-microamp"):
+            try:
+                report.append(f"  {field}: {get(dtb, target, field)} (hex cells)")
+            except subprocess.CalledProcessError:
+                report.append(f"  {field}: not specified on provider")
+        properties = subprocess.check_output(["fdtget", "-p", str(dtb), target], text=True).splitlines()
+        for field in ("regulator-boot-on", "regulator-always-on"):
+            report.append(f"  {field}: {field in properties}")
     for name in ("disp_vci_vreg", "disp_vddio_vreg"):
         matches = []
         for node in paths:
