@@ -52,3 +52,13 @@ or vendor bindings. In particular, the two P0 trees cannot be distinguished
 by board ID alone. Do not flash or package these as production DTBs.
 The existing two upstream panel DTBs remain separate. Compilation results
 must be checked in the next Actions run; hardware compatibility is untested.
+
+## Panel combinations (latest)
+
+The experimental generator now preserves the upstream EBBG and Tianma
+panel/touch nodes for each of the five board IDs, producing ten candidate
+DTS files rather than five panel-less scaffolds. This is not a vendor port.
+All candidates still inherit the same upstream SoC and MSM ID; P0 v2
+revision matching and actual board differences remain unresolved.
+Do not flash or use these for automatic bootloader selection.
+The next workflow run must confirm compilation of all ten targets.
