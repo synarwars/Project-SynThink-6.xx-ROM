@@ -110,7 +110,7 @@ def board_chain(name, active=None):
         raise SystemExit(f"Missing board include: {name}")
     active = active | {name}
     parents = [n for n in include_pattern.findall(path.read_text())
-               if re.fullmatch(r"beryllium-(p0|p1|p2|mp)(-pinctrl)?\\.dtsi", n)]
+               if re.fullmatch(r"beryllium-(p0|p1|p2|mp)(-pinctrl)?\.dtsi", n)]
     chain = []
     for parent in parents:
         chain.extend(board_chain(parent, active))
@@ -123,7 +123,7 @@ for name in names:
     chains = {}
     for kind in ("board", "pinctrl"):
         matches = [n for n in direct if re.fullmatch(
-            r"beryllium-(p0|p1|p2|mp)" + ("-pinctrl" if kind == "pinctrl" else "") + r"\\.dtsi", n)]
+            r"beryllium-(p0|p1|p2|mp)" + ("-pinctrl" if kind == "pinctrl" else "") + r"\.dtsi", n)]
         if len(matches) != 1:
             raise SystemExit(f"Unexpected {kind} include in {name}: {matches}")
         chains[kind] = board_chain(matches[0])
