@@ -62,3 +62,15 @@ All candidates still inherit the same upstream SoC and MSM ID; P0 v2
 revision matching and actual board differences remain unresolved.
 Do not flash or use these for automatic bootloader selection.
 The next workflow run must confirm compilation of all ten targets.
+
+## Expanded handoff inventory
+
+The previous run 50954356157 completed successfully. This does not
+establish hardware compatibility. The next workflow includes the ten
+experimental DTBs in the reserved-memory and handoff inventories,
+in addition to the two upstream panel DTBs. The handoff step checks
+that all ten experimental outputs exist. Root board-ID checks run
+separately. The experimental trees still share upstream hardware
+descriptions; revision-specific porting, bootloader selection and
+Android vendor compatibility remain unresolved. No flashable boot
+image is produced.
