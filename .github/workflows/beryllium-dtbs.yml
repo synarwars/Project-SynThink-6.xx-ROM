@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build five Beryllium board DTBs
+    name: Build five Beryllium board DTBs and both panel overlays
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -46,11 +46,13 @@ jobs:
         run: |
           set -eux
           make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.dtb \
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.1.dtb \
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-p1-v2.1.dtb \
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-p2-v2.1.dtb \
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-mp-v2.1.dtb
+            qcom/sdm845-beryllium-p0-v2.dtb \
+            qcom/sdm845-beryllium-p0-v2.1.dtb \
+            qcom/sdm845-beryllium-p1-v2.1.dtb \
+            qcom/sdm845-beryllium-p2-v2.1.dtb \
+            qcom/sdm845-beryllium-mp-v2.1.dtb \
+            qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo
           for dtb in \
             sdm845-beryllium-p0-v2.dtb \
             sdm845-beryllium-p0-v2.1.dtb \
@@ -61,10 +63,10 @@ jobs:
             ls -lh "arch/arm64/boot/dts/qcom/$dtb"
           done
 
-      - name: Upload five DTB artifacts
+      - name: Verify panel overlay artifacts\n        run: |\n          set -eux\n          test -s arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtbo\n          test -s arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtbo\n          ls -lh arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo\n\n      - name: Upload DTB and DTBO artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: beryllium-linux-6.18-five-dtbs
-          path: arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
+          name: beryllium-linux-6.18-dtbs-and-panel-overlays
+          path: |\n            arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb\n            arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
           if-no-files-found: error
           retention-days: 14
