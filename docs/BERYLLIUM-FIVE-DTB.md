@@ -136,3 +136,20 @@ resolution. These match the upstream EBBG and Tianma DTS compatible
 strings and driver match tables. This does not establish vendor HAL,
 firmware, panel initialization or physical boot compatibility. Check the
 next workflow run for the result. No flashable image is produced.
+
+## Five-board revision metadata (latest)
+
+The experimental generator now assigns the reference qcom,msm-id tuple
+<321 0x20000> to P0 v2 and <321 0x20001> to P0 v2.1, P1, P2 and MP.
+The compiled DTB audit checks both cells as well as board-id for all ten
+panel combinations. This is a selection-metadata correction, not a
+revision-specific hardware port. The downstream v2 reference also changes
+PDC ranges and TLMM interrupt mapping; its pinctrl compatible is
+qcom,sdm845-pinctrl-v2, while the pinned upstream 6.18 driver matches
+qcom,sdm845-pinctrl. Do not copy the downstream mapping or compatible
+without adapting and validating the upstream driver bindings. V2.1 also
+has downstream GCC, SMMU and SPMI differences requiring review. No
+physical boot or complete five-board port has been verified. Do not flash.
+
+Build 50957805080 completed successfully for the preceding built-in
+panel/touch change. The new revision tuple checks require a new run.
