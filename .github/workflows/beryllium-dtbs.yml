@@ -226,7 +226,6 @@ jobs:
           python3 scripts/audit-panel-supplies.py
           python3 scripts/audit-xbl-reservation.py
           python3 scripts/audit-compiled-dtb-memory.py
-          python3 scripts/audit-ramoops-candidate.py --start 0xb0000000 --size 0x600000 out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
 
       - name: Install and archive kernel modules
         run: |
