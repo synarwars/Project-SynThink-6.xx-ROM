@@ -209,3 +209,13 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Commit c3b355930a6f04dcdddc4a048a086f0506322e36 fixes `fdtget` argument ordering; run #41 (50937678349) was triggered and is in progress. At last check, checkout was running and build/audit steps had not yet started; no result claimed.
 - Commit eb13c47 records #40 and the audit correction. Commit 2dca0fc updates README status: CI kernel compilation is working, but no bootable ROM or flashable image exists; vendor ABI, board mapping, ramdisk and hardware boot remain unverified.
 - Next gate: inspect #41's compatible-node inventory and ensure the corrected audit reports actual compatible properties for both compiled DTBs. Only then use those exact node paths/compatible strings to plan any DTS or driver changes.
+
+
+## 6.18: build 41 DTB audit verified; module infrastructure follow-up
+- Run #41 (50937678349) succeeded. Corrected audit read 282 compatible properties in each compiled DTB; no longer an empty false-negative inventory.
+- EBBG: active touchscreen node `/soc@0/geniqup@ac0000/i2c@a98000/touchscreen@38` compatible `focaltech,ft8719`; active DSI panel `/soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0` compatible `ebbg,ft8719`.
+- Tianma: active touchscreen node `/soc@0/geniqup@ac0000/i2c@a98000/touchscreen@1` compatible `novatek,nt36672a-ts`; active DSI panel `/soc@0/display-subsystem@ae00000/dsi@ae94000/panel@0` compatible `tianma,fhd-video novatek,nt36672a`.
+- Both DTBs expose active SDM845 MDSS/DPU, DSI and Adreno 630/GMU nodes. The alternate DSI controller is disabled in both. This is upstream DT inspection, not proof of actual panel/touch operation or exact vendor board matching.
+- Resolved config audit confirms UFS/QCOM, MMC/SDHCI-MSM, DRM_MSM, SCM/RPMH, Q6V5 PAS, RPMSG GLINK SMEM and both touchscreen drivers are built-in (`=y`).
+- Gap found: #41 staged zero `.ko` files and had no `Module.symvers`; the baseline config did not expose usable loadable-module support. This prevents meaningful preparation for proprietary vendor modules. Commit e3aa3c7 enables `MODULES` and `MODULE_UNLOAD`, adds hard config checks and reports module capability. It deliberately does not guess which vendor drivers should be `=m`.
+- Next: validate build #42, inspect module support and repeat the DT audit. Five-board/vendor mapping, vendor ABI, boot image/ramdisk, ramoops physical reservation and hardware boot remain unverified. Raw CI artifacts are not flashable.
