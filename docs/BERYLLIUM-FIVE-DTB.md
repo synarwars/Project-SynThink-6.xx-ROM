@@ -28,3 +28,16 @@ Current 6.18 build has only upstream EBBG and Tianma trees; both have board-id <
 The pinned downstream P1 board DTSI includes P0; P2 includes P1; MP includes P2. The pinctrl files follow the same chain. The inspected files contain only the include and license header for P1/P2/MP. This is a source-level observation, not proof that the complete compiled trees are identical: root SoC revision includes and other inherited files still matter.
 
 Build 69 succeeded but its root-property audit returned null for all properties due to an over-escaped regex. The subsequent audit fix requires model, compatible and board-id and checks the inheritance chain. Its next run is not yet verified. No new 6.18 board DTBs have been ported by this change.
+
+## Compiled memory inventory
+
+The build now runs `scripts/audit-compiled-dtb-memory.py` and uploads
+`out/audit/compiled-dtb-memory.json`. It records root matching properties,
+static reserved-memory ranges and overlapping ranges for each compiled
+upstream panel DTB. Dynamic allocations and inherited address-cell defaults
+are not resolved by this script. Overlaps require manual interpretation;
+the report does not establish safe RAM placement or bootloader selection.
+
+This change does not add the missing five board DTBs. The two upstream
+panel trees remain test outputs, not flashable images. Check the next
+workflow run for execution results.
