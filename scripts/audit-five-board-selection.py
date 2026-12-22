@@ -23,7 +23,7 @@ for board in boards:
     includes = re.findall(r'#include\s+"([^"]+)"', source)
     entry = {"vendor_board_id": expected, "vendor_includes": includes, "panels": {}}
     for panel in panels:
-        dtb = dtbs / f"sdm845-beryllium-experimental-{board}-{panel}.dtb"
+        dtb = dtbs / f"sdm845-beryllium-{board}-{panel}.dtb"
         raw = subprocess.check_output(["fdtget", "-t", "x", str(dtb), "/", "qcom,board-id"], text=True)
         actual = [int(x, 16) for x in raw.split()]
         entry["panels"][panel] = {"board_id": actual, "matches_vendor": actual == expected}
