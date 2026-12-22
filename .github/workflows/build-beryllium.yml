@@ -375,6 +375,8 @@ jobs:
           Path('out/audit/platform-driver-config.txt').write_text('\n'.join(report) + '\n')
           print('\n'.join(report))
           PY
+      - name: Verify experimental board IDs
+        run: python3 project-tools/scripts/audit-experimental-boards.py
       - name: Inventory compiled DTB memory ranges
         run: python3 project-tools/scripts/audit-compiled-dtb-memory.py
       - name: Audit boot handoff metadata
