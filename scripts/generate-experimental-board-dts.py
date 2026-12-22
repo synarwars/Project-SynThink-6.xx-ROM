@@ -24,6 +24,20 @@ def reference_id(board, expected):
     compatible = re.findall(r'compatible\s*=\s*"qcom,sdm845-mtp"\s*,\s*"qcom,sdm845"\s*,\s*"qcom,mtp"\s*;', source)
     if len(model) != 1 or len(compatible) != 1:
         raise SystemExit(f"Unexpected vendor model or compatible for {board}")
+    # Check the board-specific vendor include chain; not yet an upstream port.
+    chains = {"p0-v2": ["p0"], "p0-v2.1": ["p0"],
+              "p1-v2.1": ["p1", "p0"], "p2-v2.1": ["p2", "p1", "p0"],
+              "mp-v2.1": ["mp", "p2", "p1", "p0"]}
+    chain = chains[board]
+    for index, stage in enumerate(chain):
+        path = reference / ("beryllium-" + stage + ".dtsi")
+        body = re.sub(r'/\*.*?\*/|//[^\n]*', '', path.read_text(), flags=re.S)
+        if index + 1 < len(chain):
+            target = "beryllium-" + chain[index + 1] + ".dtsi"
+            if not re.search(r'#include\s+"' + re.escape(target) + r'"', body):
+                raise SystemExit(f"Unexpected vendor include chain: {path}")
+        elif not all(t in body for t in ("beryllium-p0-camera-sensor-mtp.dtsi", "xiaomi_common.dtsi")):
+            raise SystemExit(f"Missing vendor base includes: {path}")
     return int(ids[0][0]), model[0]
 
 d = Path("arch/arm64/boot/dts/qcom")
