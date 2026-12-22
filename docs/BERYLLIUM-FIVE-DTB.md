@@ -233,3 +233,13 @@ suspend: 2 mA, pull-down. The vendor pinctrl inheritance is shared by all five.
 The source values are checked before generation. This is a limited adaptation,
 not a complete board port; the next CI run must verify compilation. Do not
 flash these experimental DTBs; boot and hardware behavior remain unverified.
+
+## Shared FPC reset states
+
+The generator now emits vendor-derived GPIO37 reset-low and active-high
+pinctrl states (2 mA, bias disabled) for the five board families and both
+panels. These are definitions only: no FPC driver consumer has been added.
+The vendor FPC driver and its binding must be ported before these states
+can be used. This is not a fingerprint implementation or a boot fix.
+A follow-up commit corrects escaping in the generator; CI must verify it.
+Do not flash the experimental DTBs.
