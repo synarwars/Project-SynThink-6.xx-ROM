@@ -329,3 +329,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - [Build 59](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50948164421) completed successfully, including module staging and artifact upload. This is a test kernel, not a verified boot image.
 - Added scripts/audit-beryllium-reference.py and workflow checkout of vendor reference at 1caca3f39a192faeb5c4db761e21cfc6dabeaf2a. The next build inventories all five root DTS files, their hashes, explicit board IDs and direct includes into out/audit/vendor-reference.json.
 - This is reference collection, not a five-board port. The five DTBs still need actual binding and hardware adaptation; two upstream panel DTBs remain the only compiled variants. No boot test has been performed.
+
+## Builds 60–61: reference checkout repair
+- Both runs failed before compilation at vendor reference checkout: KernelSU has no URL in .gitmodules.
+- Workflow now fetches only the five pinned root DTS files over raw GitHub HTTPS, without checking out the broken submodule. This supersedes the initial submodules:false attempt. A new run is required to verify the download and audit.
+- The reference audit does not port the boards. Five 6.18 DTBs and boot validation remain outstanding.
