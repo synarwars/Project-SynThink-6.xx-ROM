@@ -88,8 +88,11 @@ The downstream P0 device layer contains additional Beryllium-specific
 hardware descriptions that are not represented by the current 6.18 P0
 inheritance layer yet. The audit identified, among others:
 
-* Display fixed regulators disp_vci_vreg (TLMM GPIO35) and
-  disp_vddio_vreg (TLMM GPIO90), plus the fingerprint supply on GPIO94.
+* Display fixed regulators disp_vci_vreg (3.0 V, TLMM GPIO35) and
+  disp_vddio_vreg (1.8 V, TLMM GPIO90), plus the fingerprint supply on GPIO94.
+  These three P0 fixed regulators are now defined in the P0 device layer;
+  the common DSI panel node consumes disp_vddio_vreg, while its positive and
+  negative rails remain the PMIC LAB/IBB supplies.
 * Fingerprint nodes and their GPIO37 reset / GPIO121 interrupt wiring.
 * SD card detect on TLMM GPIO126.
 * Display-panel-specific supply/reset and backlight configuration, including
