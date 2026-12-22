@@ -24,10 +24,10 @@ sdm845-beryllium-p2-v2.1.dtb    <62 0>          <321 0x20001>
 sdm845-beryllium-mp-v2.1.dtb    <69 0>          <321 0x20001>
 =============================== =============== ==========================
 
-The values above are the values currently encoded in the five DTS files.
-They have not yet been independently verified against bootloader board
-identification data for every physical revision. Do not treat the table as
-proof that a particular DTB matches a handset.
+The board IDs and MSM IDs match the corresponding downstream Chimera board
+DTS definitions (P0 v2, P0 v2.1, P1 v2.1, P2 v2.1, and MP v2.1). This
+cross-check confirms the source mapping, but does not replace validation of
+the bootloader's board-identification data on each physical revision.
 
 Current implementation
 ======================
@@ -39,9 +39,9 @@ Current implementation
 * EBBG and Tianma panel selection is now represented by separate overlay
   sources: sdm845-xiaomi-beryllium-ebbg.dtso and
   sdm845-xiaomi-beryllium-tianma.dtso. The Makefile builds both as DTBOs.
-* Apply exactly one matching panel overlay to the selected board base DTB.
-  The overlays are not automatically merged into the five board DTBs, and
-  no board/panel-combination image is produced by this change.
+* The Makefile now defines ten composite DTBs: each of the five board base
+  DTBs combined with exactly one EBBG or Tianma overlay. These are the
+  board/panel outputs intended for subsequent validation and packaging.
 * The five board DTS files are still marked experimental in the Makefile.
 
 Touchscreen dependency
@@ -60,14 +60,12 @@ provide touchscreen support.
 Required work before marking the five DTBs complete
 ===================================================
 
-#. Verify each board ID and MSM ID against the actual downstream board
-   definitions / bootloader matching data; retain no guessed mapping.
+#. Verify that the bootloader on each supported handset selects the expected
+   board ID / MSM ID pair; the source-level mappings are cross-checked.
 #. Port the board-specific hardware description into the shared DTSI and
    per-board DTS files, including the required SDM845 v2/v2.1 differences.
-#. Define a deterministic way to select EBBG versus Tianma for each board
-   (five board DTBs with a selected panel, or ten explicit board/panel
-   combinations). Do not assume the two standalone panel DTBs are
-   automatically merged with the five board DTBs.
+#. Build and inspect all ten composite board/panel DTBs; confirm that the
+   boot image packaging selects the correct composite for the physical panel.
 #. Port and integrate the FT8719 touchscreen driver and its Device Tree
    binding before declaring EBBG touch supported.
 #. Build all intended DTBs and run dtbs_check; resolve compile and schema
@@ -78,8 +76,10 @@ Required work before marking the five DTBs complete
 Validation status
 =================
 
-Panel overlay source files and Makefile entries have been committed, but no
-successful DTB/DTBO build, overlay-application test, dtbs_check result, or
-handset boot test is recorded. The five board DTBs must remain classified as
-experimental until those checks are completed. The EBBG overlay still cannot
-provide working touch input until the FT8719 driver is ported and enabled.
+Panel overlay sources, ten composite DTB targets, and a CI build matrix have
+been committed. The latest CI run must still complete successfully before
+claiming a validated build. No successful overlay-application test,
+dtbs_check result, or handset boot test is recorded. The five board DTBs must
+remain classified as experimental until those checks are completed. The EBBG
+overlay still cannot provide working touch input until the FT8719 driver is
+ported and enabled.
