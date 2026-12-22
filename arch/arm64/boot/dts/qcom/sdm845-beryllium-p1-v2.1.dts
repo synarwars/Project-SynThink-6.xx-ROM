@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0
 /* Experimental board skeleton; NOT a complete hardware port. */
-/dts-v1/;
+/* The common include supplies /dts-v1/ and the SoC description. */
 
 #include "sdm845-xiaomi-beryllium-common.dtsi"
 
