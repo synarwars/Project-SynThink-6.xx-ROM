@@ -977,6 +977,7 @@ config MFD_MAX77705
 	tristate "Maxim MAX77705 PMIC Support"
 	depends on I2C
 	select MFD_CORE
+\tselect REGMAP_IRQ
 	select MFD_SIMPLE_MFD_I2C
 	help
 	  Say yes here to add support for Maxim Integrated MAX77705 PMIC.
