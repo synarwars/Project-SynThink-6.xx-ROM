@@ -9,7 +9,7 @@ from pathlib import Path
 base = Path("out/arch/arm64/boot/dts/qcom")
 files = sorted(base.glob("sdm845-xiaomi-beryllium-*.dtb")) + sorted(base.glob("sdm845-beryllium-*.dtb"))
 if len(files) != 15:
-    raise SystemExit(f"Expected 12 DTBs, got {len(files)}")
+    raise SystemExit(f"Expected 15 native five-board/panel DTBs, got {len(files)}")
 
 def read(dtb, node, prop):
     return subprocess.check_output(["fdtget", "-t", "x", str(dtb), node, prop], text=True).split()
