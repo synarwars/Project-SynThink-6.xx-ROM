@@ -63,6 +63,30 @@ jobs:
             bc bison flex libssl-dev libelf-dev device-tree-compiler \
             make python3 rsync
 
+      - name: Configure the established Clang 18 and ccache environment
+        run: |
+          set -euo pipefail
+          echo "/usr/lib/llvm-18/bin" >> "$GITHUB_PATH"
+          {
+            echo "CCACHE_DIR=$HOME/.ccache"
+            echo "CCACHE_MAXSIZE=3G"
+            echo "CCACHE_COMPRESS=1"
+            echo "CCACHE_COMPRESSLEVEL=1"
+            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
+            echo "CCACHE_COMPILERCHECK=content"
+            echo "KBUILD_BUILD_TIMESTAMP="
+          } >> "$GITHUB_ENV"
+          export PATH="/usr/lib/llvm-18/bin:$PATH"
+          clang --version
+          ld.lld --version
+          llvm-ar --version
+          ccache --version
+          ccache --set-config=max_size=3G
+          ccache --set-config=compression=true
+          ccache --set-config=compression_level=1
+          ccache --set-config=compiler_check=content
+          ccache -z
+
       - name: Fetch pinned downstream Beryllium reference sources
         run: |
           set -euo pipefail
@@ -95,10 +119,10 @@ jobs:
       - name: Configure Android 13 and SDM845 kernel options
         run: |
           set -euxo pipefail
-          clang-18 --version
+          clang --version
           ccache --version
           mkdir -p out
-          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
           # Restore every module request from the SDM845 fragment before Kconfig resolution.
           python3 - <<'PY'
@@ -130,7 +154,7 @@ jobs:
           scripts/config --file out/.config -e DRM_MSM -e SPI -e I2C -e INPUT_TOUCHSCREEN
           scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
           scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
-          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           for opt in ANDROID_BINDER_IPC ANDROID_BINDERFS MODULES MODULE_UNLOAD REGMAP_IRQ CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK RPMSG_QCOM_GLINK_SMEM QCOM_Q6V5_PAS INPUT_TOUCHSCREEN; do
             grep -qx "CONFIG_${opt}=y" out/.config || { echo "::error::Required CONFIG_${opt}=y missing after olddefconfig"; exit 1; }
           done
@@ -163,14 +187,13 @@ jobs:
       - name: Build kernel Image and modules
         run: |
           set -euxo pipefail
-          ccache -z
-          make -j"$(nproc)" O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
+          make -j"$(nproc)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- Image modules
           test -s out/arch/arm64/boot/Image
 
       - name: Build five board DTBs and two panel overlays
         run: |
           set -euxo pipefail
-          make -j1 O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS=-@ \
+          make -j1 O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS=-@ \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
@@ -209,7 +232,7 @@ jobs:
       - name: Install and archive kernel modules
         run: |
           set -euxo pipefail
-          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
           test -d out/module-staging/lib/modules
           find out/module-staging -type f \( -name '*.ko' -o -name '*.ko.gz' -o -name '*.ko.xz' -o -name '*.ko.zst' \) | sort > out/module-list.txt
           tar -C out/module-staging --exclude='*/build' --exclude='*/source' -czf out/kernel-modules.tar.gz lib/modules
@@ -340,8 +363,8 @@ jobs:
             echo "Branch: $GITHUB_REF_NAME"
             echo "Commit: $GITHUB_SHA"
             echo "Run: $GITHUB_RUN_ID"
-            clang-18 --version
-            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
+            clang --version
+            make -s O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
           } > out/audit/build-provenance.txt
           files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
           sha256sum "${files[@]}" > out/audit/SHA256SUMS
