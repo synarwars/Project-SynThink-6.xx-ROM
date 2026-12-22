@@ -189,3 +189,12 @@ preprocessing or prove that the complete vendor tree has been fetched.
 It is a source comparison aid, not a hardware port or boot validation.
 The five candidate board families still require revision-specific adaptation.
 Do not flash the experimental DTBs.
+
+## Vendor model metadata follow-up
+
+Run 90 (50961426837) succeeded for the preceding inventory build.
+The experimental generator now reads and validates the vendor model and
+compatible strings from each root, and uses the vendor model in the
+experimental output label. It retains upstream compatible strings for
+upstream driver matching. This does not port board hardware. The next
+build must verify the generator change. All candidates remain non-flashable.
