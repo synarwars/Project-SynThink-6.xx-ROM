@@ -50,13 +50,23 @@ jobs:
               block = block.replace('select MFD_CORE', 'select MFD_CORE\n\tselect REGMAP_IRQ', 1)
           p.write_text(s[:start] + block + s[end:])
           PY
-          # The sdm845.config fragment contains several '=m' requests. Start from
-          # allnoconfig, enable MODULES before merging the fragment, or Kconfig
-          # silently resolves every module request to 'n'.
-          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- allnoconfig
-          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
-          grep -qx 'CONFIG_MODULES=y' out/.config
+          # Preserve the working #52 baseline. allnoconfig disabled a
+          # prerequisite of PSTORE_RAM in #53, failing before compilation.
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
+          # Restore module requests dropped during the initial fragment merge.
+          # Kconfig still resolves dependencies in the final olddefconfig.
+          python3 - <<'PY'
+          from pathlib import Path
+          import re, subprocess
+          fragment = Path('arch/arm64/configs/sdm845.config').read_text()
+          symbols = sorted(set(re.findall(r'^CONFIG_([A-Z0-9_]+)=m(?:\\s|$)', fragment, re.M)))
+          if not symbols:
+              raise SystemExit('No module requests found in sdm845.config')
+          for symbol in symbols:
+              subprocess.run(['scripts/config', '--file', 'out/.config', '-m', symbol], check=True)
+          print(f'Restored {len(symbols)} requested module selections before dependency resolution')
+          PY
           # Binder IPC depends on NET; sdm845.config is a minimal non-Android config.
           scripts/config --file out/.config -e NET -e UNIX -e INET
           # Android 13 IPC: enable the C Binder driver and binderfs for testing.
