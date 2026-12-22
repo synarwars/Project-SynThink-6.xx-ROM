@@ -50,3 +50,7 @@ Full progress and corrections: [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md).
 ### Follow-up: build #53 failed before compilation
 - Run 50945351892 failed at the CONFIG_PSTORE_RAM=y check during Configure. The allnoconfig baseline changed more than module support; the precise missing dependency has not been established.
 - Workflow commits eae74dc and 6b0bd30 restore the #52 sdm845.config baseline and reapply the fragment's explicit =m requests after enabling MODULES, before final olddefconfig. This is a new CI test, not a verified fix. Check the resolved config, module list and build result. No vendor ABI or boot compatibility is established.
+
+### Module artifact packaging follow-up
+- Commit 35f9247 packages installed modules and metadata in kernel-modules.tar.gz, excluding build/source links; the previous workflow staged modules but did not upload them. The module list now also recognizes compressed .ko files.
+- This is a test artifact, not a vendor module bundle or flashable image. CI verification is pending; no ABI compatibility is claimed.
