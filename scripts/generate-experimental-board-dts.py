@@ -123,6 +123,37 @@ def fingerprint_pinctrl():
 
 fingerprint_states = fingerprint_pinctrl()
 
+def fingerprint_supply():
+    # Shared vendor P0 supply; no fingerprint driver is implied.
+    source = (reference / "beryllium-p0.dtsi").read_text()
+    source = re.sub(r'/\\*.*?\\*/|//[^\\n]*', '', source, flags=re.S)
+    match = re.search(r'fp_vdd_vreg:\\s*fp_vdd_vreg\\s*\\{([^{}]*)\\};', source)
+    if not match:
+        raise SystemExit("Missing vendor fingerprint supply")
+    body = match.group(1)
+    checks = [r'compatible\\s*=\\s*"regulator-fixed"\\s*;',
+              r'regulator-name\\s*=\\s*"fp_vdd_vreg"\\s*;',
+              r'startup-delay-us\\s*=\\s*<\\s*4000\\s*>\\s*;',
+              r'enable-active-high\\s*;',
+              r'gpio\\s*=\\s*<&tlmm\\s+94\\s+0>\\s*;',
+              r'regulator-always-on\\s*;']
+    if not all(re.search(pattern, body) for pattern in checks):
+        raise SystemExit("Unexpected vendor fingerprint supply")
+    return """
+/ {
+    synthink_fp_vdd: regulator-fp-vdd {
+        compatible = "regulator-fixed";
+        regulator-name = "fp_vdd_vreg";
+        startup-delay-us = <4000>;
+        enable-active-high;
+        gpio = <&tlmm 94 GPIO_ACTIVE_HIGH>;
+        regulator-always-on;
+    };
+};
+"""
+
+fingerprint_supply_state = fingerprint_supply()
+
 
 d = Path("arch/arm64/boot/dts/qcom")
 boards = [("p0-v2", 60), ("p0-v2.1", 60), ("p1-v2.1", 61),
@@ -156,7 +187,7 @@ for panel in ("ebbg", "tianma"):
             if text.count(token) != 1:
                 raise SystemExit("Unexpected upstream touchscreen reference: " + token)
             text = text.replace(token, "&synthink_" + state)
-        text += touch_states + display_states + fingerprint_states
+        text += touch_states + display_states + fingerprint_states + fingerprint_supply_state
         path.write_text(text.replace("VENDOR_MODEL", vendor_model).replace("PANEL", panel).replace("<ID 0>", "<%d 0>" % board_id))
         names.append(name + ".dtb")
 Path("out").mkdir(exist_ok=True)
