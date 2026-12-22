@@ -203,3 +203,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Important correction: review found the compiled-node audit helper placed the DTB argument before the type argument for `fdtget -t s`. Because missing-property errors were caught as ordinary absent properties, this could produce an empty inventory while the step still passed. The run #40 filtered report is therefore not valid evidence that nodes are absent.
 - Commit c3b3559 fixes option/argument ordering and makes an entirely unreadable compatible-property inventory fail the audit instead of silently passing. The next workflow run must verify actual compatible-node counts and panel/touch/GPU matches.
 - Still not a bootable build: no Android boot image or vendor ramdisk is packaged, no verified vendor ABI or five-board mapping exists, and no hardware boot test has occurred. Do not flash the raw test artifact. No ramoops address has been assigned because the vendor memory map is not verified.
+
+
+## 6.18: corrected DT inventory audit queued
+- Commit c3b355930a6f04dcdddc4a048a086f0506322e36 fixes `fdtget` argument ordering; run #41 (50937678349) was triggered and is in progress. At last check, checkout was running and build/audit steps had not yet started; no result claimed.
+- Commit eb13c47 records #40 and the audit correction. Commit 2dca0fc updates README status: CI kernel compilation is working, but no bootable ROM or flashable image exists; vendor ABI, board mapping, ramdisk and hardware boot remain unverified.
+- Next gate: inspect #41's compatible-node inventory and ensure the corrected audit reports actual compatible properties for both compiled DTBs. Only then use those exact node paths/compatible strings to plan any DTS or driver changes.
