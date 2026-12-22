@@ -349,3 +349,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Build 66 (50949800709) succeeded. Its audit shows missing downstream SoC, display, camera, battery and common includes in the reference subset.
 - Workflow commit 3a7128f fetches the first set of these pinned references; paths checked against the source. Commit c0bbd59 normalizes include paths for cross-directory traversal. The next build must verify the expanded audit.
 - This is still reference collection, not a five-board 6.18 port. Remaining transitive dependencies, binding conversion and hardware validation are outstanding. Do not flash.
+
+## Build 68 and five-board selection audit
+- Build 68 (50950304178) succeeded, but still builds only the two upstream panel DTBs. Not flashable.
+- The reference root files confirm P0 v2 and P0 v2.1 both use board-id <60 0> and share the P0 board and pinctrl includes; their SoC includes differ (sdm845-v2.dtsi vs sdm845-v2.1.dtsi). P1/P2/MP use 61/62/69 respectively.
+- The audit now records root properties, shared IDs and P0 include differences. This is not a hardware port or proof of bootloader matching. The complete inherited matching tuple and downstream binding conversion remain unresolved.
+- Next run must verify the updated audit. Five 6.18 board DTBs remain unimplemented; do not flash the current artifacts.
