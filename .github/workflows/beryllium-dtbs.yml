@@ -45,7 +45,7 @@ jobs:
       - name: Build five board DTBs, panel overlays, and combinations
         run: |
           set -eux
-          make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+          make -j1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
