@@ -28,6 +28,25 @@ jobs:
             curl --fail --location --retry 4 --retry-delay 2 "$base/$name" -o "$dir/$name"
             test -s "$dir/$name"
           done
+      - name: Fetch additional vendor reference includes
+        run: |
+          set -euo pipefail
+          base="https://raw.githubusercontent.com/Kaiyaa77Ar/kernel_419_xiaomi_beryllium/1caca3f39a192faeb5c4db761e21cfc6dabeaf2a/arch/arm64/boot/dts"
+          for name in \
+            qcom/sdm845-pinctrl-overlay.dtsi qcom/sdm845-pmic-overlay.dtsi \
+            qcom/sdm845-sde-display.dtsi qcom/sdm845-v2.dtsi qcom/sdm845-v2.1.dtsi \
+            xiaomi/common/base_dts/sdm845.dtsi \
+            xiaomi/common/base_overlay/sdm845-audio-overlay.dtsi \
+            xiaomi/common/base_overlay/sdm845-pmic-overlay.dtsi \
+            xiaomi/common/xiaomi-common-sde-display.dtsi xiaomi/common/xiaomi_common.dtsi \
+            xiaomi/beryllium/beryllium-p0-camera-sensor-mtp.dtsi \
+            xiaomi/beryllium/battery/batterydata-e10-atl-4000mAh.dtsi \
+            xiaomi/beryllium/battery/batterydata-e10-cos-4000mAh.dtsi; do
+            dest="vendor-reference/arch/arm64/boot/dts/$name"
+            mkdir -p "$(dirname "$dest")"
+            curl --fail --location --retry 4 --retry-delay 2 "$base/$name" -o "$dest"
+            test -s "$dest"
+          done
       - name: Restore compiler cache
         uses: actions/cache/restore@v4
         with:
