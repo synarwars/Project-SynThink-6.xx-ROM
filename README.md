@@ -4,8 +4,8 @@ Target: POCO F1 (beryllium), Android 13 or newer, Linux 6.18, NVT and FTS touch,
 
 ## Status
 - Linux 6.18.2 kernel and the two upstream beryllium panel DTBs compile in GitHub Actions using the pinned source snapshot.
-- Latest verified kernel CI build: #40 (workflow run 50937048852). This is a compile/test artifact, **not a bootable ROM or flashable boot image**.
-- Current follow-up: build #41 is queued to validate the corrected compiled-DTB compatible-node audit.
+- Latest verified kernel CI build: #41 (workflow run 50937678349). Corrected DTB audit finds 282 compatible properties per panel variant and confirms the upstream panel/touch/GPU node paths. This is a compile/test artifact, **not a bootable ROM or flashable boot image**.
+- Current follow-up: build #42 validates loadable-module infrastructure (`CONFIG_MODULES` and `CONFIG_MODULE_UNLOAD`) while repeating DTB checks.
 - Not yet verified: ArrowOS 13 vendor ABI/module compatibility, actual device board mapping, vendor ramdisk/boot header integration, ramoops memory reservation, and hardware boot.
 - Do not flash raw CI artifacts.
 
