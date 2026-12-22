@@ -40,9 +40,31 @@ Current implementation
   sdm845-xiaomi-beryllium-tianma.dtso.
 * The Qualcomm DTS Makefile defines ten composite DTB targets, pairing each
   of the five board base DTBs with exactly one panel overlay.
-* The five base board DTS files are still marked experimental. They share
-  the same common DTSI; board-specific downstream P0/P1/P2/MP pinctrl and
-  hardware differences have not yet been fully reconciled into the 6.18 tree.
+* The five base board DTS files are still marked experimental. They currently
+  share the same common DTSI and do not yet preserve the downstream revision
+  include chain described below. Their board-specific pinctrl and hardware
+  differences have not yet been fully reconciled into the 6.18 tree.
+
+Downstream board revision inheritance
+======================================
+
+The downstream 4.19 source at commit
+1caca3f39a192faeb5c4db761e21cfc6dabeaf2a uses a shared Beryllium device
+include with a revision inheritance chain:
+
+* P0 v2 includes the P0 shared device DTSI and P0 pinctrl DTSI, with the
+  SDM845 v2 SoC description.
+* P0 v2.1 uses the same P0 shared device and pinctrl DTSIs, but switches to
+  the SDM845 v2.1 SoC description.
+* P1 includes P0; P2 includes P1; MP includes P2. These are inheritance
+  layers, not independent full hardware descriptions.
+
+This confirms that the five 6.18 targets should not be treated as five
+unrelated board designs. The current 6.18 skeletons still need a deliberate
+mapping of the v2/v2.1 SoC differences and the inherited P0/P1/P2/MP nodes
+to current upstream SDM845 labels and bindings. Legacy nodes must not be
+copied verbatim where their downstream-only providers or properties do not
+exist in Linux 6.18.
 
 Touchscreen support
 ===================
@@ -80,15 +102,17 @@ Validation status
 
 The five base board DTBs, two panel DTBOs, and all ten composite
 board/panel DTBs passed the GitHub Actions build job at commit
-8fb52b4a5c697e615d7bcd52f82a8c118bb380dd. The run uploaded the artifact
+38a5e62a57dd67946adbf8936be6daeb30d115f1 (run 50978191882). This run
+includes the cleanup that removes the MP board/MSM identifiers from the
+common DTSI, leaving bootloader identifiers only in the five board-specific
+DTS files. The run uploaded the artifact
 beryllium-linux-6.18-five-boards-ten-panel-combinations.
 
 The workflow builds the small Beryllium target set serially (-j1) to avoid
-concurrent writes to a shared overlay dependency. A subsequent source
-cleanup removes the MP board/MSM identifiers from the common DTSI so that
-only the five board-specific DTS files define those bootloader identifiers.
-That cleanup requires its own CI build.
+concurrent writes to a shared overlay dependency. This successful job proves
+that the listed DTB/DTBO targets compile and are non-empty; it does not prove
+that their hardware descriptions are complete or correct.
 
 No dtbs_check result, overlay-application test, or handset boot test is
 recorded. The five board DTBs must remain experimental until those checks
-are completed.
+and the missing revision-specific hardware port are completed.
