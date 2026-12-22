@@ -406,6 +406,8 @@ jobs:
         run: python3 project-tools/scripts/audit-experimental-boards.py
       - name: Inventory vendor board source includes
         run: python3 project-tools/scripts/inventory-vendor-board-includes.py
+      - name: Check five board IDs against vendor sources
+        run: python3 project-tools/scripts/audit-five-board-selection.py
       - name: Compare five compiled board trees
         run: python3 project-tools/scripts/compare-five-board-dtbs.py
       - name: Verify compiled XBL reservation
