@@ -1,0 +1,26 @@
+name: Build LZ4 1.11.1 host tool
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  lz4:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build pinned upstream LZ4
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/lz4/lz4/archive/refs/tags/v1.11.1.tar.gz -o lz4.tar.gz
+          echo '683fed08a844ad012196381e40badf80c0bbe4962959761416d41c9e67d77ec7  lz4.tar.gz' | sha256sum -c -
+          tar -xzf lz4.tar.gz
+          make -C lz4-1.11.1 -j"$(nproc)"
+          lz4-1.11.1/programs/lz4 --version
+          mkdir -p out
+          cp lz4-1.11.1/programs/lz4 out/
+          cp lz4-1.11.1/LICENSE out/
+          printf 'LZ4 v1.11.1 host tool only; kernel library unchanged.\n' > out/STATUS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lz4-1.11.1-host
+          path: out/
