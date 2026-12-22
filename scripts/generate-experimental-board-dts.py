@@ -3,10 +3,30 @@
 These are NOT vendor board ports; SoC revision and hardware differences remain.
 """
 from pathlib import Path
+import re
+
+# Read the pinned downstream roots fetched by the workflow. Fail closed if
+# their board IDs or SoC includes change; these are not hardware ports.
+reference = Path('vendor-reference/arch/arm64/boot/dts/xiaomi/beryllium')
+roots = {'p0-v2': 'beryllium-p0-v2.dts', 'p0-v2.1': 'beryllium-p0-v2.1.dts',
+         'p1-v2.1': 'beryllium-p1-v2.1.dts', 'p2-v2.1': 'beryllium-p2-v2.1.dts',
+         'mp-v2.1': 'beryllium-mp-v2.1.dts'}
+
+def reference_id(board, expected):
+    source = (reference / roots[board]).read_text()
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    ids = re.findall(r'qcom,board-id\s*=\s*<\s*(\d+)\s+(\d+)\s*>\s*;', source)
+    soc = re.findall(r'#include\s+"\.\./\.\./qcom/(sdm845-v2(?:\.1)?\.dtsi)"', source)
+    expected_soc = 'sdm845-v2.dtsi' if board == 'p0-v2' else 'sdm845-v2.1.dtsi'
+    if ids != [(str(expected), '0')] or soc != [expected_soc]:
+        raise SystemExit(f'Unexpected vendor root for {board}: {ids}, {soc}')
+    return int(ids[0][0])
+
 d = Path("arch/arm64/boot/dts/qcom")
 boards = [("p0-v2", 60), ("p0-v2.1", 60), ("p1-v2.1", 61),
           ("p2-v2.1", 62), ("mp-v2.1", 69)]
 names = []
+boards = [(board, reference_id(board, expected)) for board, expected in boards]
 for panel in ("ebbg", "tianma"):
     source = (d / ("sdm845-xiaomi-beryllium-" + panel + ".dts")).read_text()
     # Keep upstream panel and touch nodes intact, including their supplies.
