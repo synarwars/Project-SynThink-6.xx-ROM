@@ -13,9 +13,10 @@ def nodes(dtb, node="/"):
     for child in children.splitlines():
         yield from nodes(dtb, node.rstrip("/") + "/" + child)
 
-files = sorted(Path("out/arch/arm64/boot/dts/qcom").glob("sdm845-beryllium-experimental-*.dtb"))
+files = sorted(Path("out/arch/arm64/boot/dts/qcom").glob("sdm845-beryllium-*-*.dtb"))
+files = [p for p in files if p.stem.endswith(("-ebbg", "-tianma"))]
 if len(files) != 10:
-    raise SystemExit(f"Expected 10 experimental DTBs, found {len(files)}")
+    raise SystemExit(f"Expected 10 native board/panel DTBs, found {len(files)}")
 out = Path("out/audit/panel-supplies")
 out.mkdir(parents=True, exist_ok=True)
 for dtb in files:
