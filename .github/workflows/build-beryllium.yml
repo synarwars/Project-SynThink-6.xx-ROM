@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py']
 permissions:
   contents: read
 jobs:
@@ -176,12 +176,19 @@ jobs:
           grep -qx 'CONFIG_PSTORE_RAM=y' out/.config
           grep -qx 'CONFIG_PSTORE_CONSOLE=y' out/.config
           grep -qx 'CONFIG_PSTORE_PMSG=y' out/.config
+      - name: Generate experimental board scaffolds
+        run: python3 project-tools/scripts/generate-experimental-board-dts.py
       - name: Build kernel and DTBs
         run: |
           set -euxo pipefail
           ccache -z
           make -j$(nproc) O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
           make -j$(nproc) O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- qcom/sdm845-xiaomi-beryllium-tianma.dtb qcom/sdm845-xiaomi-beryllium-ebbg.dtb
+          # Compile experimental board-ID scaffolds separately; never package for flashing.
+          while IFS= read -r target; do
+            make -j$(nproc) O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- "qcom/$target"
+            test -s "out/arch/arm64/boot/dts/qcom/$target"
+          done < out/experimental-board-targets.txt
           test -s out/arch/arm64/boot/Image
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb
           test -s out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb
@@ -457,6 +464,7 @@ jobs:
           name: beryllium-6.18-test-kernel
           path: |
             out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/qcom/sdm845-beryllium-experimental-*.dtb
             out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb
             out/.config
             out/Module.symvers
