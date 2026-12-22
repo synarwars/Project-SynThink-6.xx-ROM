@@ -1,39 +1,42 @@
 # Project SynThink 6.xx ROM
 
-Target: POCO F1 (beryllium), Android 13 or newer, Linux 6.18, NVT and FTS touch, dynamic partitions and system_ext.
+Target: POCO F1 (beryllium), Android 13 / ArrowOS 13 compatibility investigation, Linux 6.18.2.
 
-## Status
-- Linux 6.18.2 kernel and the two upstream beryllium panel DTBs compile in GitHub Actions using the pinned source snapshot.
-- Latest verified kernel CI build: #41 (workflow run 50937678349). Corrected DTB audit finds 282 compatible properties per panel variant and confirms the upstream panel/touch/GPU node paths. This is a compile/test artifact, **not a bootable ROM or flashable boot image**.
-- Current follow-up: build #42 validates loadable-module infrastructure (`CONFIG_MODULES` and `CONFIG_MODULE_UNLOAD`) while repeating DTB checks.
-- Not yet verified: ArrowOS 13 vendor ABI/module compatibility, actual device board mapping, vendor ramdisk/boot header integration, ramoops memory reservation, and hardware boot.
-- Do not flash raw CI artifacts.
+## Current verified state
 
-## Upstreams
-- Kernel: https://gitlab.com/sdm845-mainline/linux (select and verify 6.18 revision before building).
-- Android device configuration: https://github.com/aospm/android_device_generic_sdm845
-- AOSPM local manifest: https://github.com/aospm/android_local_manifests
-- AOSP: https://android.googlesource.com/platform/manifest
+- Kernel source snapshot: `8f94c99f8735d4746208ef26c3246b8008f251b1`.
+- Latest successful compile: GitHub Actions build **#52** ([run 50943622875](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50943622875)).
+- Clang 18.1.8; kernel release `6.18.2-sdm845-g8f94c99f8735-dirty`.
+- ARM64 Image and both upstream beryllium panel DTBs compiled. `CONFIG_MODULES=y`, `CONFIG_MODULE_UNLOAD=y`, and `Module.symvers` generated. The selected config currently builds no loadable `.ko` drivers.
+- Build #52 artifact contains 31 files and is **10,170,843 bytes** (about 9.7 MiB), down from the oversized 756,578,215-byte #42 artifact. The previous module-staging tree is no longer uploaded. Artifact SHA-256: `bee58630454cae48eddd7bc1cd8f46c65d3029f7e5c5bf5fc41a521f9f083056`.
+- ccache reported 2,414 hits / 2,415 cacheable calls (99.96%); this was effectively a cached verification, not a fresh full recompilation.
+- The build confirms two upstream panel DTS variants only: EBBG and Tianma. It does not establish the five vendor board-ID variants.
 
-AOSPM is an inactive project; its device configuration does not establish compatibility with Android 13+ or Linux 6.18. See https://github.com/AOSPM.
+## Latest engineering follow-up
 
-## Integration gates
-1. Pin an AOSP release and compatible device tree revisions; check build system compatibility.
-2. Pin SDM845 6.18 revision, verify beryllium DTS and both touch controllers and panel variants.
-3. Integrate kernel configuration, boot image, DTBs, firmware and Android HALs.
-4. Validate dynamic partition layout, system_ext, fstab and AVB.
-5. Build, then validate boot and hardware on both variants before release.
+A historical successful SynThink Linux 5.4.302 boot log for Beryllium MP v2.1 reports a working ramoops backend at `0xb0000000` with size `0x600000` and a kernel command-line `ramoops_memreserve=4M`. The same log identifies the active display as Tianma. This is useful device-specific evidence, but it is **not** permission to copy that address into Linux 6.18: the exact firmware/secure-world memory ownership and every vendor board variant still need verification.
 
-Full AOSP is a multi-repository source tree. Use repo manifests for upstream sources rather than committing generated outputs or proprietary firmware. A manifest alone is not a full source mirror. No flashable release is provided.
+Added an artifact-only workflow, [Audit beryllium DTB memory reservations](.github/workflows/audit-memory-map.yml), and `scripts/audit-ramoops-candidate.py`. It downloads an existing kernel artifact (default run #52) and checks whether the historical candidate range overlaps fixed `/reserved-memory/reg` entries in both DTBs. It does not compile the kernel and does not alter either DTB. Even a clean result is only a collision screen, not proof that the range is safe RAM.
 
+## Not bootable / not flashable
 
-### Latest CI status: Linux 6.18.2 build #42
-- Build #42 passed with Clang 18; Image and the EBBG/Tianma DTBs compiled, and Module.symvers was generated.
-- Loadable-module infrastructure is enabled, but no drivers are selected as modules yet. Vendor module integration is still pending.
-- The #42 diagnostic artifact was unusually large (about 756 MB) because module staging symlinks exposed the kernel source/build tree. The workflow now removes those symlinks before artifact upload; the next run must verify the smaller artifact.
-- **Not flashable / not boot-tested.** Vendor ramdisk and ABI, board mapping, safe memory reservations, and hardware boot are not verified.
-- Build #42: https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50938116119
+No Android boot image is packaged. Vendor ramdisk and boot header, ArrowOS 13 vendor ABI, exact board-ID mapping, firmware/HAL compatibility, secure memory ownership, and physical-device boot remain unverified. **Do not flash the raw CI artifact.**
 
+## Upstreams and licensing
 
-### CI artifact cleanup follow-up
-The attempt to reduce the 756 MB #42 artifact by removing module staging symlinks has not yet passed CI. Runs #43, #46 and #48 failed before job creation; a simplified cleanup was committed as 775929f, but its result is not confirmed. Build #42 remains the last verified successful compile. No flashable image or hardware boot test exists.
+- Kernel: https://gitlab.com/sdm845-mainline/linux
+- Android device configuration candidate: https://github.com/aospm/android_device_generic_sdm845
+- AOSPM local manifests: https://github.com/aospm/android_local_manifests
+- AOSP manifest: https://android.googlesource.com/platform/manifest
+
+AOSPM is inactive; its device configuration is not proof of Android 13 or Linux 6.18 compatibility. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The manifest in this repository references upstream projects; it is not a full source mirror or a complete ROM source checkout.
+
+## Next gates
+
+1. Run the artifact-only ramoops collision audit against build #52; keep the candidate disabled unless all memory ownership evidence is available.
+2. Compare actual beryllium vendor board IDs and memory reservations against both upstream DTS files; do not infer five board variants from two panel DTBs.
+3. Establish the exact ArrowOS 13 boot image format, vendor ramdisk, boot header and module ABI before packaging.
+4. Integrate only drivers/configuration supported by the actual vendor interface, then test boot on physical EBBG/Tianma hardware.
+5. Package a flashable image only after the above checks and recovery/rollback path are verified.
+
+Full progress and corrections: [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md).
