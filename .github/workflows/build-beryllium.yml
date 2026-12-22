@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-five-board-soc-revisions.py', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py', 'scripts/audit-experimental-boards.py', 'docs/BERYLLIUM-FIVE-DTB.md', 'scripts/compare-five-board-dtbs.py', 'scripts/inventory-vendor-board-includes.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-five-board-soc-revisions.py', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py', 'scripts/audit-experimental-boards.py', 'scripts/audit-panel-supplies.py', 'docs/BERYLLIUM-FIVE-DTB.md', 'scripts/compare-five-board-dtbs.py', 'scripts/inventory-vendor-board-includes.py']
 permissions:
   contents: read
 jobs:
@@ -402,6 +402,8 @@ jobs:
           Path('out/audit/platform-driver-config.txt').write_text('\n'.join(report) + '\n')
           print('\n'.join(report))
           PY
+      - name: Audit compiled panel supply references
+        run: python3 project-tools/scripts/audit-panel-supplies.py
       - name: Verify experimental board IDs
         run: python3 project-tools/scripts/audit-experimental-boards.py
       - name: Inventory vendor board source includes
