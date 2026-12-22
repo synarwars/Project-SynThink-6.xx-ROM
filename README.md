@@ -35,7 +35,7 @@ AOSPM is inactive; its device configuration is not proof of Android 13 or Linux 
 
 1. Collision audit completed: no fixed reserved-memory overlap on either panel DTB. Keep ramoops disabled until the actual DRAM extent and firmware/secure-world ownership are proven.
 2. Compare actual beryllium vendor board IDs and memory reservations against both upstream DTS files; do not infer five board variants from two panel DTBs.
-3. Establish the exact ArrowOS 13 boot image format, vendor ramdisk, boot header and module ABI before packaging.
+3. Establish the exact ArrowOS 13 boot image format, vendor ramdisk, boot header and module ABI before packaging. Current config has no module versioning and artifact contains no `.ko` files.
 4. Integrate only drivers/configuration supported by the actual vendor interface, then test boot on physical EBBG/Tianma hardware.
 5. Package a flashable image only after the above checks and recovery/rollback path are verified.
 
