@@ -87,6 +87,18 @@ report["p0_revision_comparison"] = {
     "v2_1_only_includes": sorted(set(report[names[1]]["direct_includes"]) - set(report[names[0]]["direct_includes"])),
 }
 
+# Verify inheritance in the pinned vendor sources. This is not a 6.18 port.
+inheritance = {}
+for child, parent in [("p1", "p0"), ("p2", "p1"), ("mp", "p2")]:
+    for suffix in (".dtsi", "-pinctrl.dtsi"):
+        child_name = f"beryllium-{child}{suffix}"
+        parent_name = f"beryllium-{parent}{suffix}"
+        includes = include_pattern.findall((boards / child_name).read_text())
+        if parent_name not in includes:
+            raise SystemExit(f"Unexpected inheritance: {child_name}")
+        inheritance[child_name] = parent_name
+report["board_inheritance"] = inheritance
+
 out = Path("out/audit/vendor-reference.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=2) + "\n")
