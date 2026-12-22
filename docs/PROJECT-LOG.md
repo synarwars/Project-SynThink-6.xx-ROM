@@ -233,3 +233,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50942628192 (#43) failed before job creation (no job records), caused by an incomplete module-staging conditional introduced during artifact cleanup. No compilation was attempted.
 - Commit 33ffa8a restores the complete CONFIG_*=m conditional while retaining removal of the build/source symlinks. The push should trigger #44; inspect its workflow result and artifact size before treating cleanup as verified.
 - Build #42 remains the latest successful compile. No bootable image or hardware validation is available.
+
+
+## CI artifact cleanup: follow-up not yet verified
+- Commits f54b060, 33ffa8a and c083193 attempted to remove modules_install build/source symlinks from the artifact. Runs #43 (50942628192), #46 (50942698877) and #48 (50942741775) failed before job creation; GitHub returned no job records. The artifact cleanup therefore is NOT verified.
+- Commit 775929f simplifies symlink removal to two separate find commands. No successful run for this commit has been confirmed yet. Do not report a reduced artifact or successful build based on this change.
+- Build #42 remains the last confirmed successful compile. The 756,578,215-byte #42 artifact is still available, but it is a diagnostic artifact, not flashable.
