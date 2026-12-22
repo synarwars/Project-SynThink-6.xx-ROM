@@ -7,3 +7,37 @@
  * revision-specific hardware differences are mapped to Linux 6.18.
  */
 #include "sdm845-xiaomi-beryllium-common.dtsi"
+
+/*
+ * P0 board rails confirmed in the downstream Beryllium device tree.
+ * Keep these as fixed regulators: the GPIOs are board-controlled enables,
+ * while the downstream tree does not specify reliable voltage constraints.
+ */
+ / {
+	disp_vci_vreg: regulator-display-vci {
+		compatible = "regulator-fixed";
+		regulator-name = "disp_vci_vreg";
+		gpio = <&tlmm 35 0>;
+		enable-active-high;
+		regulator-boot-on;
+		startup-delay-us = <4000>;
+	};
+
+	disp_vddio_vreg: regulator-display-vddio {
+		compatible = "regulator-fixed";
+		regulator-name = "disp_vddio_vreg";
+		gpio = <&tlmm 90 0>;
+		enable-active-high;
+		regulator-boot-on;
+		startup-delay-us = <4000>;
+	};
+
+	fp_vdd_vreg: regulator-fingerprint-vdd {
+		compatible = "regulator-fixed";
+		regulator-name = "fp_vdd_vreg";
+		gpio = <&tlmm 94 0>;
+		enable-active-high;
+		regulator-always-on;
+		startup-delay-us = <4000>;
+	};
+};
