@@ -179,3 +179,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50929621134 (#34) succeeded. UFS Qualcomm, MSM DRM, SCM, RPMH and RPMHPD are enabled in the resolved config. Q6V5 PAS, RPMSG, GLINK SMEM and touchscreen were still unset or unavailable.
 - Commit bcad006 enables HWSPINLOCK, HWSPINLOCK_QCOM and QCOM_SMEM before the existing transport requests. Upstream Kconfig requires HWSPINLOCK for QCOM_SMEM; GLINK SMEM and Q6V5 PAS depend on SMEM. Added post-olddefconfig checks for the transport chain and INPUT_TOUCHSCREEN.
 - Next: verify CI result, then inspect remaining device-specific input and vendor integration. This is upstream configuration, not proof of modem, display or vendor compatibility. Two upstream panel DTBs are not five verified board variants. No boot image is packaged; do not flash test artifacts.
+
+## 6.18: build 35 and touchscreen configuration
+- Run 50933628042 (#35) succeeded. QCOM_Q6V5_PAS, RPMSG and RPMSG_QCOM_GLINK_SMEM now resolve to y, along with the previously enabled storage, display and power options.
+- The previous audit used TOUCHSCREEN rather than INPUT_TOUCHSCREEN. Commit deb428f explicitly requests INPUT_TOUCHSCREEN, TOUCHSCREEN_NOVATEK_NVT_TS and TOUCHSCREEN_EDT_FT5X06 and checks the resolved values.
+- Upstream driver match tables contain novatek,nt36672a-ts (Tianma) and focaltech,ft8719 (EBBG), as used by the two upstream DTS files. Matching compatible strings do not prove hardware operation or vendor compatibility.
+- Verify the next CI run. Five-board mapping, vendor ABI, firmware, boot image and hardware boot remain unverified. Do not flash test artifacts.
