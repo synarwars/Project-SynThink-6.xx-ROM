@@ -55,6 +55,9 @@ jobs:
           scripts/config --file out/.config -e NET -e UNIX -e INET
           # Android 13 IPC: enable the C Binder driver and binderfs for testing.
           scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
+          # Enable loadable-module infrastructure for later vendor-module integration.
+          # Do not guess which proprietary/vendor drivers should be built as modules.
+          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
           # Enable persistent logging support; no physical RAM address is assigned here.
           scripts/config --file out/.config -e PSTORE -e PSTORE_RAM -e PSTORE_CONSOLE -e PSTORE_PMSG
           # Android userspace baseline; verify resolved settings in the audit.
@@ -83,6 +86,8 @@ jobs:
           grep -qx 'CONFIG_ANDROID_BINDERFS=y' out/.config
           grep -qx 'CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"' out/.config
           grep -qx 'CONFIG_REGMAP_IRQ=y' out/.config
+          grep -qx 'CONFIG_MODULES=y' out/.config
+          grep -qx 'CONFIG_MODULE_UNLOAD=y' out/.config
           # Fail early if essential Android baseline options are dropped by Kconfig.
           for opt in CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY AUDIT SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION; do
             if ! grep -qx "CONFIG_${opt}=y" out/.config; then
@@ -271,6 +276,7 @@ jobs:
                   key, value = line.split('=', 1)
                   config[key] = value
           groups = {
+              'module_support': ['MODULES', 'MODULE_UNLOAD', 'MODVERSIONS', 'MODULE_SIG'],
               'storage': ['SCSI_UFSHCD', 'SCSI_UFSHCD_PLATFORM', 'SCSI_UFS_QCOM', 'MMC', 'MMC_SDHCI_MSM'],
               'display_gpu': ['DRM', 'DRM_MSM', 'DRM_PANEL', 'BACKLIGHT_CLASS_DEVICE'],
               'firmware_power': ['QCOM_SCM', 'QCOM_RPMH', 'QCOM_RPMHPD', 'QCOM_COMMAND_DB', 'REGULATOR_QCOM_RPMH'],
