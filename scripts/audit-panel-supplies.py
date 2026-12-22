@@ -42,6 +42,19 @@ for dtb in files:
             continue
         matches = set(compatible.split()) & {"ebbg,ft8719", "novatek,nt36672a"}
         if matches:
+            # A disabled panel or ancestor cannot be selected as an active
+            # device merely because its compatible string exists in the DTB.
+            current = node
+            while True:
+                try:
+                    status = get(dtb, current, "status", "s")
+                except subprocess.CalledProcessError:
+                    status = "okay"
+                if status not in ("okay", "ok"):
+                    raise SystemExit(f"Inactive panel path in {dtb}: {current} ({status})")
+                if current == "/":
+                    break
+                current = current.rsplit("/", 1)[0] or "/"
             panels.append((node, ",".join(sorted(matches))))
     if len(panels) != 1:
         raise SystemExit(f"Expected one supported panel in {dtb}: {panels}")
