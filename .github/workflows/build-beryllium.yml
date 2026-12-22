@@ -129,7 +129,12 @@ jobs:
           cat out/module-list.txt
           # Preserve module metadata, not the linked kernel source/build tree.
           find out/module-staging/lib/modules -maxdepth 2 -type f -printf '%P\n' | sort > out/module-metadata-list.txt
-          if grep -q '^CONFIG_.*=m
+          if grep -q '^CONFIG_.*=m' out/.config; then
+            test -s out/module-list.txt
+          else
+            echo "No loadable modules selected in final config"
+          fi
+      - name: Inspect compiled device trees
         run: |
           set -euxo pipefail
           mkdir -p out/audit
