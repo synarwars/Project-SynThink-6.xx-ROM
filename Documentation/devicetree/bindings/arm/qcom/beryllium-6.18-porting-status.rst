@@ -36,10 +36,12 @@ Current implementation
   sets its model, compatible, board ID, and MSM ID.
 * The common DTSI supplies the SDM845 base description, PMIC descriptions,
   reserved-memory layout, and shared device nodes.
-* The EBBG and Tianma panel descriptions are separate DTS files. The five
-  board DTS files do not yet select or compose a panel variant.
-* The Makefile currently builds the five board DTBs and the two standalone
-  panel DTBs. This is not equivalent to five board/panel-combination DTBs.
+* EBBG and Tianma panel selection is now represented by separate overlay
+  sources: sdm845-xiaomi-beryllium-ebbg.dtso and
+  sdm845-xiaomi-beryllium-tianma.dtso. The Makefile builds both as DTBOs.
+* Apply exactly one matching panel overlay to the selected board base DTB.
+  The overlays are not automatically merged into the five board DTBs, and
+  no board/panel-combination image is produced by this change.
 * The five board DTS files are still marked experimental in the Makefile.
 
 Touchscreen dependency
@@ -76,6 +78,8 @@ Required work before marking the five DTBs complete
 Validation status
 =================
 
-No successful DTB build, dtbs_check result, or handset boot test is
-recorded by this audit. The five board DTBs must remain classified as
-experimental until those checks are completed.
+Panel overlay source files and Makefile entries have been committed, but no
+successful DTB/DTBO build, overlay-application test, dtbs_check result, or
+handset boot test is recorded. The five board DTBs must remain classified as
+experimental until those checks are completed. The EBBG overlay still cannot
+provide working touch input until the FT8719 driver is ported and enabled.
