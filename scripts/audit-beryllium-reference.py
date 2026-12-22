@@ -99,6 +99,41 @@ for child, parent in [("p1", "p0"), ("p2", "p1"), ("mp", "p2")]:
         inheritance[child_name] = parent_name
 report["board_inheritance"] = inheritance
 
+# Resolve the inherited board and pinctrl files in vendor include order.
+# This is a source-level comparison, not a preprocessed DTB equivalence test.
+def board_chain(name, active=None):
+    active = set() if active is None else active
+    if name in active:
+        raise SystemExit(f"Board include cycle: {name}")
+    path = boards / name
+    if not path.is_file():
+        raise SystemExit(f"Missing board include: {name}")
+    active = active | {name}
+    parents = [n for n in include_pattern.findall(path.read_text())
+               if re.fullmatch(r"beryllium-(p0|p1|p2|mp)(-pinctrl)?\\.dtsi", n)]
+    chain = []
+    for parent in parents:
+        chain.extend(board_chain(parent, active))
+    chain.append(name)
+    return chain
+
+effective = {}
+for name in names:
+    direct = report[name]["direct_includes"]
+    chains = {}
+    for kind in ("board", "pinctrl"):
+        matches = [n for n in direct if re.fullmatch(
+            r"beryllium-(p0|p1|p2|mp)" + ("-pinctrl" if kind == "pinctrl" else "") + r"\\.dtsi", n)]
+        if len(matches) != 1:
+            raise SystemExit(f"Unexpected {kind} include in {name}: {matches}")
+        chains[kind] = board_chain(matches[0])
+    effective[name] = chains
+report["effective_board_source_chains"] = effective
+report["board_source_chain_warning"] = (
+    "Identical source chains do not imply identical SoC revision, hardware or "
+    "compiled DTBs. Other includes and preprocessor conditions are not resolved."
+)
+
 out = Path("out/audit/vendor-reference.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=2) + "\n")
