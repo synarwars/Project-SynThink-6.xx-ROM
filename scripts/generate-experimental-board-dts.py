@@ -24,6 +24,10 @@ for panel in ("ebbg", "tianma"):
     qcom,board-id = <ID 0>;
 };
 """
+        # Vendor v2 and v2.1 use different SoC match tuples. This only
+        # corrects selection metadata; it does NOT port revision hardware.
+        soc_revision = 0x20000 if board == "p0-v2" else 0x20001
+        text += "\n/ { qcom,msm-id = <321 0x%x>; };\n" % soc_revision
         path.write_text(text.replace("BOARD", board).replace("PANEL", panel).replace("<ID 0>", "<%d 0>" % board_id))
         names.append(name + ".dtb")
 Path("out").mkdir(exist_ok=True)
