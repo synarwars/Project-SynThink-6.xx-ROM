@@ -142,11 +142,12 @@ jobs:
           set -euxo pipefail
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
           test -d out/module-staging/lib/modules
-          find out/module-staging -type f -name '*.ko' | sort > out/module-list.txt
+          find out/module-staging -type f \\( -name '*.ko' -o -name '*.ko.gz' -o -name '*.ko.xz' -o -name '*.ko.zst' \\) | sort > out/module-list.txt
           echo "Built modules: $(wc -l < out/module-list.txt)"
           cat out/module-list.txt
-          # Keep modules_install output in the runner workspace only; do not upload
-          # the staging tree, which contains build/source symlinks.
+          # Archive only installed module files and metadata, never build/source symlinks.
+          tar -C out/module-staging --exclude='*/build' --exclude='*/source' -czf out/kernel-modules.tar.gz lib/modules
+          # Keep the staging tree itself out of the artifact.
           find out/module-staging/lib/modules -maxdepth 2 -type f -printf '%P\\n' | sort > out/module-metadata-list.txt
           if grep -q '^CONFIG_.*=m$' out/.config; then
             test -s out/module-list.txt
@@ -408,6 +409,7 @@ jobs:
             out/.config
             out/Module.symvers
             out/module-list.txt
+            out/kernel-modules.tar.gz
             out/module-metadata-list.txt
             out/audit/
           include-hidden-files: true
