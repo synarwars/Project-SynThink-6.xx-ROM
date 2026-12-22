@@ -257,9 +257,34 @@ dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-sony-xperia-tama-akatsuki.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-sony-xperia-tama-apollo.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-xiaomi-beryllium-ebbg.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-xiaomi-beryllium-tianma.dtb
-# Beryllium panel overlays; apply exactly one matching panel overlay to a board DTB.
+# Beryllium panel overlays. Each board/panel combination is linked below.
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-xiaomi-beryllium-ebbg.dtbo
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-xiaomi-beryllium-tianma.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2-ebbg.dtb
+sdm845-beryllium-p0-v2-ebbg-dtbs	:= sdm845-beryllium-p0-v2.dtb sdm845-xiaomi-beryllium-ebbg.dtbo
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2-tianma.dtb
+sdm845-beryllium-p0-v2-tianma-dtbs	:= sdm845-beryllium-p0-v2.dtb sdm845-xiaomi-beryllium-tianma.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2.1-ebbg.dtb
+sdm845-beryllium-p0-v2.1-ebbg-dtbs	:= sdm845-beryllium-p0-v2.1.dtb sdm845-xiaomi-beryllium-ebbg.dtbo
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2.1-tianma.dtb
+sdm845-beryllium-p0-v2.1-tianma-dtbs	:= sdm845-beryllium-p0-v2.1.dtb sdm845-xiaomi-beryllium-tianma.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p1-v2.1-ebbg.dtb
+sdm845-beryllium-p1-v2.1-ebbg-dtbs	:= sdm845-beryllium-p1-v2.1.dtb sdm845-xiaomi-beryllium-ebbg.dtbo
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p1-v2.1-tianma.dtb
+sdm845-beryllium-p1-v2.1-tianma-dtbs	:= sdm845-beryllium-p1-v2.1.dtb sdm845-xiaomi-beryllium-tianma.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p2-v2.1-ebbg.dtb
+sdm845-beryllium-p2-v2.1-ebbg-dtbs	:= sdm845-beryllium-p2-v2.1.dtb sdm845-xiaomi-beryllium-ebbg.dtbo
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p2-v2.1-tianma.dtb
+sdm845-beryllium-p2-v2.1-tianma-dtbs	:= sdm845-beryllium-p2-v2.1.dtb sdm845-xiaomi-beryllium-tianma.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-mp-v2.1-ebbg.dtb
+sdm845-beryllium-mp-v2.1-ebbg-dtbs	:= sdm845-beryllium-mp-v2.1.dtb sdm845-xiaomi-beryllium-ebbg.dtbo
+dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-mp-v2.1-tianma.dtb
+sdm845-beryllium-mp-v2.1-tianma-dtbs	:= sdm845-beryllium-mp-v2.1.dtb sdm845-xiaomi-beryllium-tianma.dtbo
 # Experimental board skeletons; not for flashing
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= sdm845-beryllium-p0-v2.1.dtb
