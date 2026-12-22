@@ -222,3 +222,14 @@ board port. Other vendor pinctrl groups and device bindings remain unported.
 The generator checks the pinned vendor values before emitting the states.
 CI must compile and validate the result; hardware boot is untested. Do not
 flash these experimental DTBs.
+
+## Shared DSI pinctrl adaptation
+
+Run 102 completed successfully for the preceding touchscreen adaptation.
+The generator now also translates the vendor P0 DSI active/suspend pin group
+(GPIO6 and GPIO10) into upstream flat pinctrl states and attaches them to
+DSI controller 0 on all five experimental boards. Active: 8 mA, bias disabled;
+suspend: 2 mA, pull-down. The vendor pinctrl inheritance is shared by all five.
+The source values are checked before generation. This is a limited adaptation,
+not a complete board port; the next CI run must verify compilation. Do not
+flash these experimental DTBs; boot and hardware behavior remain unverified.
