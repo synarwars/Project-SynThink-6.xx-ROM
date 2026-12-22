@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py', 'scripts/audit-experimental-boards.py', 'docs/BERYLLIUM-FIVE-DTB.md', 'scripts/compare-five-board-dtbs.py', 'scripts/inventory-vendor-board-includes.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-five-board-soc-revisions.py', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py', 'scripts/audit-experimental-boards.py', 'docs/BERYLLIUM-FIVE-DTB.md', 'scripts/compare-five-board-dtbs.py', 'scripts/inventory-vendor-board-includes.py']
 permissions:
   contents: read
 jobs:
@@ -234,6 +234,8 @@ jobs:
           else
             echo "No loadable modules selected in final config"
           fi
+      - name: Inventory five board SoC revisions
+        run: python3 project-tools/scripts/audit-five-board-soc-revisions.py
       - name: Inventory five vendor board sources
         run: python3 project-tools/scripts/audit-beryllium-reference.py
       - name: Inspect compiled device trees
