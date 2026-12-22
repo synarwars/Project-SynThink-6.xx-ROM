@@ -288,3 +288,13 @@ tables use vddio, lab and ibb. The existing upstream DTB references are
 unchanged. The separate fixed VCI/VDDIO rails must not be substituted
 without confirming their electrical role and sequencing. Panel power
 sequencing and physical boot remain unverified.
+
+### Structured panel power inventory
+
+Run 50972258640 (#118) succeeded for the preceding inventory build.
+The next build exports vendor-panel-power.json alongside the text report,
+with ordered entries and numeric property cells for both vendor panels.
+This is source data, not an implemented power sequence. EBBG has additional
+post-on and pre-off delays compared with Tianma. The upstream panel drivers
+and regulator providers still need review before any sequencing change.
+No rail mapping, voltage, or boot packaging is changed. Do not flash.
