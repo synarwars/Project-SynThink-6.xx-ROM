@@ -14,8 +14,8 @@ report = {}
 for name in names:
     path = boards / name
     text = path.read_text()
-    ids = re.findall(r'qcom,board-id\\s*=\\s*<([^>]+)>', text)
-    includes = re.findall(r'#include\\s*["<]([^">]+)[">]', text)
+    ids = re.findall(r'qcom,board-id\s*=\s*<([^>]+)>', text)
+    includes = re.findall(r'#include\s*["<]([^">]+)[">]', text)
     report[name] = {"sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                     "board_id": ids, "direct_includes": includes}
     if not ids:
