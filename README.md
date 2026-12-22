@@ -16,7 +16,7 @@ Target: POCO F1 (beryllium), Android 13 / ArrowOS 13 compatibility investigation
 
 A historical successful SynThink Linux 5.4.302 boot log for Beryllium MP v2.1 reports a working ramoops backend at `0xb0000000` with size `0x600000` and a kernel command-line `ramoops_memreserve=4M`. The same log identifies the active display as Tianma. This is useful device-specific evidence, but it is **not** permission to copy that address into Linux 6.18: the exact firmware/secure-world memory ownership and every vendor board variant still need verification.
 
-Added an artifact-only workflow, [Audit beryllium DTB memory reservations](.github/workflows/audit-memory-map.yml), and `scripts/audit-ramoops-candidate.py`. It downloads an existing kernel artifact (default run #52) and checks whether the historical candidate range overlaps fixed `/reserved-memory/reg` entries in both DTBs. It does not compile the kernel and does not alter either DTB. Even a clean result is only a collision screen, not proof that the range is safe RAM.
+Added an artifact-only workflow, [Audit beryllium DTB memory reservations](.github/workflows/audit-memory-map.yml), and `scripts/audit-ramoops-candidate.py`. It downloads an existing kernel artifact (run #52) and checks whether the historical candidate range overlaps fixed `/reserved-memory/reg` entries in both DTBs. Audit run [#1](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50944793660) **passed**: no fixed reserved-memory overlap was found for `0xb0000000..0xb0600000` in either EBBG or Tianma DTB. The report is artifact `beryllium-6.18-memory-audit` (672 bytes). It does not compile the kernel or alter either DTB. This is only a collision screen: the upstream DTB exposes a zero-sized `/memory@80000000` placeholder, so the usable DRAM extent is not established here; firmware/secure-world ownership and bootloader carveouts remain unverified. Do not enable ramoops from this result.
 
 ## Not bootable / not flashable
 
@@ -33,7 +33,7 @@ AOSPM is inactive; its device configuration is not proof of Android 13 or Linux 
 
 ## Next gates
 
-1. Run the artifact-only ramoops collision audit against build #52; keep the candidate disabled unless all memory ownership evidence is available.
+1. Collision audit completed: no fixed reserved-memory overlap on either panel DTB. Keep ramoops disabled until the actual DRAM extent and firmware/secure-world ownership are proven.
 2. Compare actual beryllium vendor board IDs and memory reservations against both upstream DTS files; do not infer five board variants from two panel DTBs.
 3. Establish the exact ArrowOS 13 boot image format, vendor ramdisk, boot header and module ABI before packaging.
 4. Integrate only drivers/configuration supported by the actual vendor interface, then test boot on physical EBBG/Tianma hardware.
