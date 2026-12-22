@@ -239,3 +239,12 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Commits f54b060, 33ffa8a and c083193 attempted to remove modules_install build/source symlinks from the artifact. Runs #43 (50942628192), #46 (50942698877) and #48 (50942741775) failed before job creation; GitHub returned no job records. The artifact cleanup therefore is NOT verified.
 - Commit 775929f simplifies symlink removal to two separate find commands. No successful run for this commit has been confirmed yet. Do not report a reduced artifact or successful build based on this change.
 - Build #42 remains the last confirmed successful compile. The 756,578,215-byte #42 artifact is still available, but it is a diagnostic artifact, not flashable.
+
+
+## 6.18 CI repair: restore known-good workflow baseline
+- Rechecked Actions through run #51. Runs #43–#51 show no jobs/check runs; #42 (50938116119) remains the last verified compile success. Do not describe the cleanup attempt as successful.
+- The workflow had grown from 388 lines at the #42 workflow commit to 1,184 lines, with roughly 797 additions across retries. The successive cleanup edits made the workflow history difficult to validate; the current workflow is restored from the known-good #42 version rather than retaining unverified accumulated edits.
+- Commit b8f9a99 keeps `modules_install` staging local to the runner and removes `out/module-staging/` from artifact upload. Only Image, two DTBs, config, Module.symvers, module lists and audit files are uploaded. This avoids archiving the staged tree and its build/source symlinks.
+- A new CI run is required to validate the restored workflow and artifact size. No result is claimed yet.
+- Follow-up audit: EBBG DTS uses `focaltech,ft8719`; current config requests `TOUCHSCREEN_EDT_FT5X06`. This is not an established driver match and must be resolved by inspecting actual source Kconfig/driver compatibles before any Android/vendor integration.
+- No boot image packaging, vendor ABI match, safe ramoops reservation, board-ID mapping, or hardware boot is confirmed.
