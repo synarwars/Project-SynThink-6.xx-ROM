@@ -42,7 +42,7 @@ jobs:
       - name: Configure arm64 kernel
         run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
 
-      - name: Build five board DTBs and both panel overlays
+      - name: Build the five board DTBs and panel overlays
         run: |
           set -eux
           make -j"$(nproc)" ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
@@ -54,16 +54,21 @@ jobs:
             qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
             qcom/sdm845-xiaomi-beryllium-tianma.dtbo
 
-          for artifact in \
+          for dtb in \
             sdm845-beryllium-p0-v2.dtb \
             sdm845-beryllium-p0-v2.1.dtb \
             sdm845-beryllium-p1-v2.1.dtb \
             sdm845-beryllium-p2-v2.1.dtb \
-            sdm845-beryllium-mp-v2.1.dtb \
+            sdm845-beryllium-mp-v2.1.dtb; do
+            test -s "arch/arm64/boot/dts/qcom/$dtb"
+            ls -lh "arch/arm64/boot/dts/qcom/$dtb"
+          done
+
+          for dtbo in \
             sdm845-xiaomi-beryllium-ebbg.dtbo \
             sdm845-xiaomi-beryllium-tianma.dtbo; do
-            test -s "arch/arm64/boot/dts/qcom/$artifact"
-            ls -lh "arch/arm64/boot/dts/qcom/$artifact"
+            test -s "arch/arm64/boot/dts/qcom/$dtbo"
+            ls -lh "arch/arm64/boot/dts/qcom/$dtbo"
           done
 
       - name: Upload DTB and DTBO artifacts
