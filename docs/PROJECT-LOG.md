@@ -174,3 +174,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Run 50927843262 (#33) succeeded. UFS core/platform, MMC, remoteproc and SPI are enabled; Qualcomm UFS, MSM DRM, SCM/RPMH, Q6V5 PAS, RPMSG and touchscreen are not set or unavailable in the resolved config.
 - Commit 4b093c0 requests ARCH_QCOM and mailbox, clock, interconnect and regulator prerequisites before the existing driver requests. This is a test of Kconfig dependencies, not a vendor driver port. Verify the next run and its platform-driver-config report.
 - Remaining: vendor ABI and board mapping, boot image integration and hardware validation. No flashable image has been verified; do not flash test artifacts.
+
+## 6.18: build 34 and SMEM dependency chain
+- Run 50929621134 (#34) succeeded. UFS Qualcomm, MSM DRM, SCM, RPMH and RPMHPD are enabled in the resolved config. Q6V5 PAS, RPMSG, GLINK SMEM and touchscreen were still unset or unavailable.
+- Commit bcad006 enables HWSPINLOCK, HWSPINLOCK_QCOM and QCOM_SMEM before the existing transport requests. Upstream Kconfig requires HWSPINLOCK for QCOM_SMEM; GLINK SMEM and Q6V5 PAS depend on SMEM. Added post-olddefconfig checks for the transport chain and INPUT_TOUCHSCREEN.
+- Next: verify CI result, then inspect remaining device-specific input and vendor integration. This is upstream configuration, not proof of modem, display or vendor compatibility. Two upstream panel DTBs are not five verified board variants. No boot image is packaged; do not flash test artifacts.
