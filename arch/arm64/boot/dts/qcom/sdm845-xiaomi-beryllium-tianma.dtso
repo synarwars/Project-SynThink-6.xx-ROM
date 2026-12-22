@@ -1,0 +1,45 @@
+// SPDX-License-Identifier: GPL-2.0
+/dts-v1/;
+/plugin/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
+
+/ {
+	compatible = "xiaomi,beryllium";
+
+	fragment@0 {
+		target = <&display_panel>;
+
+		__overlay__ {
+			compatible = "tianma,fhd-video", "novatek,nt36672a";
+			status = "okay";
+		};
+	};
+
+	fragment@1 {
+		target = <&i2c14>;
+
+		__overlay__ {
+			status = "okay";
+
+			touchscreen@1 {
+				compatible = "novatek,nt36672a-ts";
+				reg = <0x01>;
+
+				interrupts-extended = <&tlmm 31 IRQ_TYPE_EDGE_RISING>;
+				reset-gpios = <&tlmm 32 GPIO_ACTIVE_LOW>;
+
+				iovcc-supply = <&vreg_l14a_1p8>;
+				vcc-supply = <&lab>;
+
+				pinctrl-names = "default", "sleep";
+				pinctrl-0 = <&ts_int_default &ts_reset_default>;
+				pinctrl-1 = <&ts_int_sleep &ts_reset_sleep>;
+
+				touchscreen-size-x = <1080>;
+				touchscreen-size-y = <2246>;
+			};
+		};
+	};
+};
