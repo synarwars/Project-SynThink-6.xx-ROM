@@ -104,6 +104,20 @@ jobs:
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
             CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
           # Android userspace baseline and Qualcomm transport/display prerequisites.
+          # Keep MAX77705's REGMAP_IRQ dependency explicit, as required by its MFD Kconfig.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('drivers/mfd/Kconfig')
+          s = p.read_text()
+          start = s.index('config MFD_MAX77705\\n')
+          end = s.index('\\nconfig ', start + 1)
+          block = s[start:end]
+          if 'select REGMAP_IRQ' not in block:
+              if 'select MFD_CORE' not in block:
+                  raise SystemExit('Unexpected MFD_MAX77705 Kconfig block')
+              block = block.replace('select MFD_CORE', 'select MFD_CORE\\n\\tselect REGMAP_IRQ', 1)
+              p.write_text(s[:start] + block + s[end:])
+          PY
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
           scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
           scripts/config --file out/.config -e CGROUPS -e CGROUP_BPF -e BPF_SYSCALL -e BPF
@@ -237,7 +251,7 @@ jobs:
             make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
               CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
           } > out/audit/build-provenance.txt
-          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config)
+          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
           sha256sum "${files[@]}" > out/audit/SHA256SUMS
           ccache -s > out/audit/ccache-stats.txt
 
