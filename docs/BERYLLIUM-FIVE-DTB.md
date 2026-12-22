@@ -41,3 +41,14 @@ the report does not establish safe RAM placement or bootloader selection.
 This change does not add the missing five board DTBs. The two upstream
 panel trees remain test outputs, not flashable images. Check the next
 workflow run for execution results.
+
+## Experimental board scaffolds
+
+The workflow generates and attempts to compile five separate DTS files using
+the upstream common tree and the reference board IDs. These are scaffolds
+only: all inherit the same upstream SoC/MSM ID and common hardware, including
+for P0 v2. They do NOT yet implement the revision-specific SoC, panel, touch,
+or vendor bindings. In particular, the two P0 trees cannot be distinguished
+by board ID alone. Do not flash or package these as production DTBs.
+The existing two upstream panel DTBs remain separate. Compilation results
+must be checked in the next Actions run; hardware compatibility is untested.
