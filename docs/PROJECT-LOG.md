@@ -38,7 +38,7 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 
 ## 6.18: link passed, DTB validation and build acceleration
 - Run 50903069486: vmlinux linked and Image generated; failed at the Tianma DTB existence check after generic dtbs target. Not a boot test.
-- Workflow commit 2fb81043cf2a1aa6523a71489b65191011ec75e3 switches to LLVM 18 and ccache, with persistent Actions cache (3 GiB maximum), stable build timestamp, and explicit Tianma/EBBG DTB targets as used by the earlier validation workflow. The existing REGMAP_IRQ CI workaround remains.
+- Established build environment (must remain consistent across config, compile, DTB and modules_install): pinned Clang/LLVM 18 + LLD 18; `CC="ccache clang"`; `LLVM=1 LLVM_IAS=1`; `make sdm845.config`; `make -j$(nproc) Image modules dtbs`; no LTO initially. ccache uses `CCACHE_DIR="$HOME/.ccache"`, `CCACHE_MAXSIZE=3G`, `CCACHE_COMPRESS=1`, `CCACHE_COMPRESSLEVEL=1`, `CCACHE_BASEDIR="$GITHUB_WORKSPACE"`, `CCACHE_COMPILERCHECK=content`; set `KBUILD_BUILD_TIMESTAMP=""`; run `ccache -z` before compilation and `ccache -s` after. Actions cache persists `~/.ccache`. Explicit Tianma/EBBG DTB targets and the existing REGMAP_IRQ CI workaround remain.
 - Check next run for compiler compatibility, DTB output, cache statistics and artifacts. Cache speedup and boot compatibility are not yet verified. Mainline DTBs are not a complete Android vendor port; output remains non-flashable.
 
 ## 6.18 DTB audit follow-up
