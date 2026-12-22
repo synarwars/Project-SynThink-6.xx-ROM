@@ -50,6 +50,12 @@ jobs:
               block = block.replace('select MFD_CORE', 'select MFD_CORE\n\tselect REGMAP_IRQ', 1)
           p.write_text(s[:start] + block + s[end:])
           PY
+          # The sdm845.config fragment contains several '=m' requests. Start from
+          # allnoconfig, enable MODULES before merging the fragment, or Kconfig
+          # silently resolves every module request to 'n'.
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- allnoconfig
+          scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
+          grep -qx 'CONFIG_MODULES=y' out/.config
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
           # Binder IPC depends on NET; sdm845.config is a minimal non-Android config.
           scripts/config --file out/.config -e NET -e UNIX -e INET
@@ -96,9 +102,16 @@ jobs:
             fi
           done
           # Verify the requested SMEM transport chain survived Kconfig.
-          for opt in HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK_SMEM RPMSG_QCOM_GLINK RPMSG QCOM_Q6V5_PAS INPUT_TOUCHSCREEN TOUCHSCREEN_NOVATEK_NVT_TS TOUCHSCREEN_EDT_FT5X06; do
+          for opt in HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK_SMEM RPMSG_QCOM_GLINK RPMSG QCOM_Q6V5_PAS INPUT_TOUCHSCREEN; do
             if ! grep -qx "CONFIG_${opt}=y" out/.config; then
               echo "::error::Platform dependency CONFIG_${opt}=y missing"
+              exit 1
+            fi
+          done
+          # Panel-specific touch drivers may be built in or loadable modules.
+          for opt in TOUCHSCREEN_NOVATEK_NVT_TS TOUCHSCREEN_EDT_FT5X06; do
+            if ! grep -Eq "^CONFIG_${opt}=(y|m)$" out/.config; then
+              echo "::error::Panel touch driver CONFIG_${opt} is neither built-in nor modular"
               exit 1
             fi
           done
