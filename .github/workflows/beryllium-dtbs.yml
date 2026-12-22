@@ -141,7 +141,7 @@ jobs:
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
           # BakaSU: kernel 6.18 requires manual setresuid and sys_read hooks.
-          scripts/config --file out/.config -e KSU -e KSU_MANUAL_HOOK -d KSU_MANUAL_HOOK_AUTO_SETUID_HOOK -d KSU_MANUAL_HOOK_AUTO_INITRC_HOOK -e KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
+          scripts/config --file out/.config -e KALLSYMS_ALL -e KSU -e KSU_MANUAL_HOOK -d KSU_MANUAL_HOOK_AUTO_SETUID_HOOK -d KSU_MANUAL_HOOK_AUTO_INITRC_HOOK -e KSU_MANUAL_HOOK_AUTO_INPUT_HOOK
           # Restore every module request from the SDM845 fragment before Kconfig resolution.
           python3 - <<'PY'
           from pathlib import Path
@@ -173,6 +173,7 @@ jobs:
           scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
           scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
+          grep -qx 'CONFIG_KALLSYMS_ALL=y' out/.config
           grep -qx 'CONFIG_KSU=y' out/.config
           grep -qx 'CONFIG_KSU_MANUAL_HOOK=y' out/.config
           grep -qx 'CONFIG_KSU_MANUAL_HOOK_AUTO_INPUT_HOOK=y' out/.config
