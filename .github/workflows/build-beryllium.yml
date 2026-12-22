@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py', 'scripts/generate-experimental-board-dts.py', 'scripts/audit-xbl-reservation.py', 'scripts/audit-experimental-boards.py', 'docs/BERYLLIUM-FIVE-DTB.md']
 permissions:
   contents: read
 jobs:
