@@ -153,3 +153,16 @@ physical boot or complete five-board port has been verified. Do not flash.
 
 Build 50957805080 completed successfully for the preceding built-in
 panel/touch change. The new revision tuple checks require a new run.
+
+## Five-root validation (latest)
+
+The candidate generator now reads each of the five pinned vendor root DTS
+files fetched by the workflow, checking its board ID and SoC include before
+generating candidates. A mismatch stops generation. This is an identity
+check, not a port of the vendor hardware. The ten outputs still share the
+upstream hardware description apart from the selection metadata and panel
+variants. PDC, TLMM, GCC and other revision-specific bindings remain to be
+ported and validated. Do not flash these candidates.
+
+Workflow run 50958782263 was queued at the time of this update; its result
+has not yet been verified.
