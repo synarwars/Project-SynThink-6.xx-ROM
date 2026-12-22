@@ -236,13 +236,15 @@ jobs:
                       compatible = get(dtb, '-t', 's', node, 'compatible')
                   except subprocess.CalledProcessError:
                       continue
-                  if not any(x in compatible.lower() for x in ('novatek', 'focaltech', 'panel', 'touch', 'synaptics', 'backlight')):
+                  if not any(x in (node + ' ' + compatible).lower() for x in ('novatek', 'focaltech', 'panel', 'touch', 'synaptics', 'backlight', 'display', 'dsi', 'mdss', 'gpu', 'adreno', 'samsung', 'goodix')):
                       continue
                   try:
                       status = get(dtb, '-t', 's', node, 'status')
                   except subprocess.CalledProcessError:
                       status = 'okay (default)'
                   lines.append(f'{node} | {compatible} | status={status}')
+              if len(lines) == 1:
+                  lines.append('No matching compatible nodes; inspect full DTB decompilation.')
               Path('out/audit/input-display', dtb.stem + '.txt').write_text('\n'.join(lines) + '\n')
               print('\n'.join(lines))
           PY
