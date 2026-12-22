@@ -18,6 +18,12 @@ A historical successful SynThink Linux 5.4.302 boot log for Beryllium MP v2.1 re
 
 Added an artifact-only workflow, [Audit beryllium DTB memory reservations](.github/workflows/audit-memory-map.yml), and `scripts/audit-ramoops-candidate.py`. It downloads an existing kernel artifact (run #52) and checks whether the historical candidate range overlaps fixed `/reserved-memory/reg` entries in both DTBs. Audit run [#1](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50944793660) **passed**: no fixed reserved-memory overlap was found for `0xb0000000..0xb0600000` in either EBBG or Tianma DTB. The report is artifact `beryllium-6.18-memory-audit` (672 bytes). It does not compile the kernel or alter either DTB. This is only a collision screen: the upstream DTB exposes a zero-sized `/memory@80000000` placeholder, so the usable DRAM extent is not established here; firmware/secure-world ownership and bootloader carveouts remain unverified. Do not enable ramoops from this result.
 
+## Module configuration correction (queued for CI verification)
+
+A second review of the Build #52 job log found why its module list was empty: the workflow merged `sdm845.config` into a newly created empty `.config`, then ran `olddefconfig` while `CONFIG_MODULES` was still unset. The fragment contains legitimate `=m` requests (including Beryllium touchscreen and other SDM845 drivers), but Kconfig resolved them away before the workflow enabled module support later. Thus Build #52 proved the module framework could be enabled, but did **not** test the fragment's intended module selections.
+
+Commit `2c4115d` corrects the order: initialize with `allnoconfig`, enable `MODULES`/ `MODULE_UNLOAD`, then merge `sdm845.config` and run its normal Kconfig resolution. The touch-driver gate now accepts either built-in (`=y`) or module (`=m`) selection. This change intentionally does not enable `CONFIG_MODVERSIONS`, sign modules, or package proprietary modules: the exact ArrowOS 13 vendor ABI and signing policy are not yet established. The new CI run must confirm the final module config, non-empty `.ko` list where modules are selected, and a successful build before any compatibility claim.
+
 ## Not bootable / not flashable
 
 No Android boot image is packaged. Vendor ramdisk and boot header, ArrowOS 13 vendor ABI, exact board-ID mapping, firmware/HAL compatibility, secure memory ownership, and physical-device boot remain unverified. **Do not flash the raw CI artifact.**
