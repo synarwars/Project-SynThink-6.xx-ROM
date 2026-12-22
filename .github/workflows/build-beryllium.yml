@@ -24,7 +24,7 @@ jobs:
           base="https://raw.githubusercontent.com/Kaiyaa77Ar/kernel_419_xiaomi_beryllium/1caca3f39a192faeb5c4db761e21cfc6dabeaf2a/arch/arm64/boot/dts/xiaomi/beryllium"
           dir="vendor-reference/arch/arm64/boot/dts/xiaomi/beryllium"
           mkdir -p "$dir"
-          for name in beryllium-p0-v2.dts beryllium-p0-v2.1.dts beryllium-p1-v2.1.dts beryllium-p2-v2.1.dts beryllium-mp-v2.1.dts; do
+          for name in beryllium-p0-v2.dts beryllium-p0-v2.1.dts beryllium-p1-v2.1.dts beryllium-p2-v2.1.dts beryllium-mp-v2.1.dts beryllium-p0-pinctrl.dtsi beryllium-p1-pinctrl.dtsi beryllium-p2-pinctrl.dtsi beryllium-mp-pinctrl.dtsi beryllium-p0.dtsi beryllium-p1.dtsi beryllium-p2.dtsi beryllium-mp.dtsi beryllium-audio-overlay.dtsi; do
             curl --fail --location --retry 4 --retry-delay 2 "$base/$name" -o "$dir/$name"
             test -s "$dir/$name"
           done
