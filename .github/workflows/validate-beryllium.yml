@@ -1,0 +1,51 @@
+name: Validate Linux 6.18 Beryllium source
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [kernel-6.18]
+    paths:
+      - '.github/workflows/validate-beryllium.yml'
+      - 'arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dts'
+      - 'arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtsi'
+      - 'arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtso'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install device-tree compiler and cross tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler gcc-aarch64-linux-gnu bc bison flex libssl-dev libelf-dev
+      - name: Validate kernel source and all Beryllium DT targets
+        run: |
+          set -euxo pipefail
+          test -f COPYING
+          test -f arch/arm64/configs/sdm845.config
+          make O=out ARCH=arm64 sdm845.config
+          make -j1 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+            qcom/sdm845-beryllium-p0-v2.dtb \
+            qcom/sdm845-beryllium-p0-v2.1.dtb \
+            qcom/sdm845-beryllium-p1-v2.1.dtb \
+            qcom/sdm845-beryllium-p2-v2.1.dtb \
+            qcom/sdm845-beryllium-mp-v2.1.dtb \
+            qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo \
+            qcom/sdm845-beryllium-p0-v2-ebbg.dtb \
+            qcom/sdm845-beryllium-p0-v2-tianma.dtb \
+            qcom/sdm845-beryllium-p0-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p0-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-p1-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p1-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-p2-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-p2-v2.1-tianma.dtb \
+            qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
+            qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
+          find out/arch/arm64/boot/dts/qcom -maxdepth 1 -type f \
+            \( -name 'sdm845-beryllium-*.dtb' -o -name 'sdm845-xiaomi-beryllium-*.dtbo' \) -size +0c -print
