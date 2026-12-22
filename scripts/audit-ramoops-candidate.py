@@ -11,15 +11,13 @@ import sys
 from pathlib import Path
 
 
-def fdtget(dtb: Path, *args: str) -> list[str]:
+def fdtget(*args: str) -> list[str]:
     return subprocess.check_output(
-        ["fdtget", *args[:2], str(dtb), *args[2:]],
-        text=True, stderr=subprocess.DEVNULL,
+        ["fdtget", *args], text=True, stderr=subprocess.DEVNULL,
     ).split()
 
-
 def read_cells(dtb: Path, node: str, prop: str) -> list[int]:
-    return [int(x, 16) for x in fdtget(dtb, "-t", "x", str(dtb), node, prop)]
+    return [int(x, 16) for x in fdtget("-t", "x", str(dtb), node, prop)]
 
 
 def cells_number(words: list[int]) -> int:
@@ -33,7 +31,7 @@ def inspect(dtb: Path, candidate_start: int, candidate_size: int) -> bool:
     parent = "/reserved-memory"
     ac = read_cells(dtb, parent, "#address-cells")[0]
     sc = read_cells(dtb, parent, "#size-cells")[0]
-    nodes = fdtget(dtb, "-l", str(dtb), parent)
+    nodes = fdtget("-l", str(dtb), parent)
     candidate_end = candidate_start + candidate_size
     print(f"DTB: {dtb}")
     print(f"Candidate ramoops: {candidate_start:#x}..{candidate_end:#x} (exclusive)")
