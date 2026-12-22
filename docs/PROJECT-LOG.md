@@ -334,3 +334,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Both runs failed before compilation at vendor reference checkout: KernelSU has no URL in .gitmodules.
 - Workflow now fetches only the five pinned root DTS files over raw GitHub HTTPS, without checking out the broken submodule. This supersedes the initial submodules:false attempt. A new run is required to verify the download and audit.
 - The reference audit does not port the boards. Five 6.18 DTBs and boot validation remain outstanding.
+
+## Build 63 and board include inventory
+- Build 63 completed successfully after switching to direct downloads of the five pinned root DTS files. Build 62 still used the broken checkout path.
+- The workflow now also downloads the four board pinctrl files, four board DTSI files and audio overlay from the same pinned reference. The audit records their hashes and direct includes in vendor-reference.json. This is dependency inventory, not a port; transitive SoC includes and 6.18 bindings still require analysis.
+- A new build is triggered for the expanded audit; its result is not yet verified. No five-board DTBs or flashable boot image have been produced.
