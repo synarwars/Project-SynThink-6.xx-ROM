@@ -4,8 +4,12 @@ from pathlib import Path
 import subprocess
 
 def get(dtb, node, prop, kind="x"):
-    return subprocess.check_output(["fdtget", "-t", kind, str(dtb), node, prop],
-                                   text=True).strip()
+    result = subprocess.run(["fdtget", "-t", kind, str(dtb), node, prop],
+                            text=True, capture_output=True)
+    if result.returncode:
+        raise subprocess.CalledProcessError(result.returncode, result.args,
+                                            output=result.stdout, stderr=result.stderr)
+    return result.stdout.strip()
 
 def nodes(dtb, node="/"):
     yield node
