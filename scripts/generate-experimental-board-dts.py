@@ -40,6 +40,40 @@ def reference_id(board, expected):
             raise SystemExit(f"Missing vendor base includes: {path}")
     return int(ids[0][0]), model[0]
 
+def touchscreen_pinctrl():
+    # Translate only the four vendor touchscreen states into upstream's flat
+    # pinctrl binding. All five vendor roots inherit the same p0 pinctrl.
+    source = (reference / "beryllium-p0-pinctrl.dtsi").read_text()
+    source = re.sub(r'/\\*.*?\\*/|//[^\\n]*', '', source, flags=re.S)
+    states = [
+        ("ts_int_active_br", "ts_int_default", "gpio31", 16, "bias-pull-down", "input-enable"),
+        ("ts_reset_active_br", "ts_reset_default", "gpio32", 16, None, "output-high"),
+        ("ts_int_suspend", "ts_int_sleep", "gpio31", 2, "bias-pull-down", "input-enable"),
+        ("ts_reset_suspend", "ts_reset_sleep", "gpio32", 2, "bias-disable", "output-low"),
+    ]
+    result = "\\n&tlmm {\\n"
+    for vendor, upstream, pin, drive, bias, direction in states:
+        match = re.search(r'\\b' + vendor + r':\\s*[\\w-]+\\s*\\{\\s*mux\\s*\\{([^{}]*)\\};\\s*config\\s*\\{([^{}]*)\\};\\s*\\};', source)
+        if not match:
+            raise SystemExit("Missing vendor touchscreen state: " + vendor)
+        mux, config = match.groups()
+        if not all(re.search(pattern, part) for pattern, part in [
+            (r'pins\\s*=\\s*"' + pin + r'"', mux),
+            (r'function\\s*=\\s*"gpio"', mux),
+            (r'pins\\s*=\\s*"' + pin + r'"', config),
+            (r'drive-strength\\s*=\\s*<\\s*' + str(drive) + r'\\s*>', config),
+            (r'\\b' + direction + r'\\s*;', config),
+        ]) or (bias and not re.search(r'\\b' + bias + r'\\s*;', config)):
+            raise SystemExit("Unexpected vendor touchscreen configuration: " + vendor)
+        result += f'    synthink_{upstream}: synthink-{upstream.replace("_", "-")}-state {{\\n'
+        result += f'        pins = "{pin}"; function = "gpio"; drive-strength = <{drive}>;\\n'
+        if bias:
+            result += f'        {bias};\\n'
+        result += f'        {direction};\\n    }};\\n'
+    return result + "};\\n"
+
+touch_states = touchscreen_pinctrl()
+
 d = Path("arch/arm64/boot/dts/qcom")
 boards = [("p0-v2", 60), ("p0-v2.1", 60), ("p1-v2.1", 61),
           ("p2-v2.1", 62), ("mp-v2.1", 69)]
@@ -66,6 +100,13 @@ for panel in ("ebbg", "tianma"):
         # corrects selection metadata; it does NOT port revision hardware.
         soc_revision = 0x20000 if board == "p0-v2" else 0x20001
         text += "\n/ { qcom,msm-id = <321 0x%x>; };\n" % soc_revision
+        # Use the translated vendor touch states on every board/panel tree.
+        for state in ("ts_int_default", "ts_reset_default", "ts_int_sleep", "ts_reset_sleep"):
+            token = "&" + state
+            if text.count(token) != 1:
+                raise SystemExit("Unexpected upstream touchscreen reference: " + token)
+            text = text.replace(token, "&synthink_" + state)
+        text += touch_states
         path.write_text(text.replace("VENDOR_MODEL", vendor_model).replace("PANEL", panel).replace("<ID 0>", "<%d 0>" % board_id))
         names.append(name + ".dtb")
 Path("out").mkdir(exist_ok=True)
