@@ -253,3 +253,13 @@ chain shares this definition. This is a supply description only: no FPC or
 Goodix driver or consumer has been ported. Verify the compiled tree and
 regulator behavior on hardware before any deployment. Do not flash these
 experimental DTBs. The next CI run must verify generation and compilation.
+
+## Shared display rail definitions
+
+Run 110 succeeded (build only). The generator now adds vendor-derived fixed
+regulator definitions for GPIO35 (VCI) and GPIO90 (VDDIO), active high and
+boot-on, for all five boards and both panel variants. The vendor VCI uses
+start-delay-us; the generated node uses the upstream startup-delay-us spelling.
+This is an explicit translation, not proof of equivalent vendor behavior.
+No panel consumer has been connected to these rails yet: the upstream panel
+binding and driver must be checked before wiring supplies. Do not flash.
