@@ -33,7 +33,7 @@ for name in ["beryllium-p0-pinctrl.dtsi", "beryllium-p1-pinctrl.dtsi",
     include_report[name] = {
         "sha256": hashlib.sha256(data).hexdigest(),
         "bytes": len(data),
-        "direct_includes": re.findall(r'#include\\s*["<]([^">]+)[">]', text),
+        "direct_includes": re.findall(r'#include\s*["<]([^">]+)[">]', text),
     }
 report["board_specific_includes"] = include_report
 out = Path("out/audit/vendor-reference.json")
