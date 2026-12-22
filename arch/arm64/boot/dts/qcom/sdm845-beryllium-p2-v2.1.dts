@@ -5,8 +5,8 @@
 #include "sdm845-xiaomi-beryllium-common.dtsi"
 
 / {
-	model = "Xiaomi Beryllium p2-v2.1 (experimental)";
-	compatible = "xiaomi,beryllium", "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
+	model = "Xiaomi Technologies, Inc. Beryllium P2 v2.1 (experimental)";
+	compatible = "xiaomi,beryllium-p2-v2.1", "xiaomi,beryllium", "qcom,sdm845-mtp", "qcom,sdm845", "qcom,mtp";
 	qcom,board-id = <62 0>;
 	qcom,msm-id = <321 0x20001>;
 };
