@@ -1,0 +1,49 @@
+name: Audit beryllium DTB memory reservations
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Successful kernel build run ID containing beryllium-6.18-test-kernel"
+        required: true
+        default: "50943622875"
+        type: string
+permissions:
+  actions: read
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Validate source run ID
+        env:
+          SOURCE_RUN_ID: ${{ inputs.run_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SOURCE_RUN_ID" =~ ^[0-9]+$ ]] || { echo "::error::run_id must be numeric"; exit 1; }
+      - name: Download existing kernel artifact (no kernel build)
+        uses: actions/download-artifact@v4
+        with:
+          name: beryllium-6.18-test-kernel
+          path: artifacts
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Install DT tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y device-tree-compiler
+      - name: Audit historical ramoops candidate
+        run: |
+          set -euo pipefail
+          python3 scripts/audit-ramoops-candidate.py \
+            --start 0xb0000000 --size 0x600000 \
+            artifacts/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-ebbg.dtb \
+            artifacts/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-tianma.dtb \
+            | tee ramoops-candidate-audit.txt
+      - name: Upload memory audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: beryllium-6.18-memory-audit
+          path: ramoops-candidate-audit.txt
