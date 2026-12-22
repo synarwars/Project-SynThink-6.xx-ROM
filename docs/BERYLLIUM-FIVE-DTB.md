@@ -276,3 +276,15 @@ The upstream panel driver requests vddio, vddpos and vddneg; its existing
 references are retained. A successful audit is not evidence of a bootable
 or electrically validated display configuration. No flashable image is
 produced by this workflow.
+
+### Vendor panel power inventory
+
+The workflow now reads the pinned vendor display power tables for Tianma
+NT36672A and EBBG FT8719 and records their supply names, voltages, loads
+and delay properties in out/audit/panel-power/vendor-panel-power.txt.
+This is a source inventory, not an implementation of the vendor sequence.
+The upstream panel drivers request vddio, vddpos and vddneg; the vendor
+tables use vddio, lab and ibb. The existing upstream DTB references are
+unchanged. The separate fixed VCI/VDDIO rails must not be substituted
+without confirming their electrical role and sequencing. Panel power
+sequencing and physical boot remain unverified.
