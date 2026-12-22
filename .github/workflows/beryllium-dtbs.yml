@@ -234,7 +234,7 @@ jobs:
           test -d out/module-staging/lib/modules
           find out/module-staging -type f \( -name '*.ko' -o -name '*.ko.gz' -o -name '*.ko.xz' -o -name '*.ko.zst' \) | sort > out/module-list.txt
           tar -C out/module-staging --exclude='*/build' --exclude='*/source' -czf out/kernel-modules.tar.gz lib/modules
-          find out/module-staging/lib/modules -maxdepth 2 -type f -printf '%P\\n' | sort > out/module-metadata-list.txt
+          find out/module-staging/lib/modules -maxdepth 2 -type f | sed 's#^out/module-staging/lib/modules/##' | sort > out/module-metadata-list.txt
           if grep -q '^CONFIG_.*=m$' out/.config; then test -s out/module-list.txt; fi
           test -s out/kernel-modules.tar.gz
 
