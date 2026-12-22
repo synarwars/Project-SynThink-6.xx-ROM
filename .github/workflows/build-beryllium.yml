@@ -67,6 +67,8 @@ jobs:
           scripts/config --file out/.config -e SECCOMP -e SECCOMP_FILTER -e FS_ENCRYPTION
           # Enable the Qualcomm architecture before requesting its dependent drivers.
           scripts/config --file out/.config -e ARCH_QCOM -e MAILBOX -e COMMON_CLK -e COMMON_CLK_QCOM -e INTERCONNECT -e INTERCONNECT_QCOM -e REGULATOR
+          # SMEM requires HWSPINLOCK; GLINK SMEM and PAS depend on SMEM.
+          scripts/config --file out/.config -e HWSPINLOCK -e HWSPINLOCK_QCOM -e QCOM_SMEM
           # Request upstream Qualcomm platform drivers for the next test build.
           # Kconfig may drop symbols with unmet dependencies; audit the resolved config.
           scripts/config --file out/.config -e SCSI -e BLK_DEV_SD -e SCSI_UFSHCD -e SCSI_UFSHCD_PLATFORM -e SCSI_UFS_QCOM
@@ -83,6 +85,13 @@ jobs:
           for opt in CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY AUDIT SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION; do
             if ! grep -qx "CONFIG_${opt}=y" out/.config; then
               echo "::error::Required Android baseline CONFIG_${opt}=y missing"
+              exit 1
+            fi
+          done
+          # Verify the requested SMEM transport chain survived Kconfig.
+          for opt in HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK_SMEM RPMSG_QCOM_GLINK RPMSG QCOM_Q6V5_PAS INPUT_TOUCHSCREEN; do
+            if ! grep -qx "CONFIG_${opt}=y" out/.config; then
+              echo "::error::Platform dependency CONFIG_${opt}=y missing"
               exit 1
             fi
           done
