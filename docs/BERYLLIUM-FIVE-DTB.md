@@ -125,3 +125,14 @@ Android common 6.18.33 Beryllium DTS. The voltage limits are unchanged.
 Reference: https://android.googlesource.com/kernel/common/+/refs/tags/android17-6.18.33_r00%5E2..refs/tags/android17-6.18.33_r00/
 This is a targeted upstream-derived change, not a demonstrated fix for the
 POCO logo hang. The new build is queued; no device boot test has occurred.
+
+## Early panel and touch drivers
+
+Run 50956994303 completed successfully for the LDO1 change (build only).
+The workflow now requests built-in DRM_PANEL_EBBG_FT8719,
+DRM_PANEL_NOVATEK_NT36672A, TOUCHSCREEN_NOVATEK_NVT_TS and
+TOUCHSCREEN_EDT_FT5X06, and fails if any are not built in after Kconfig
+resolution. These match the upstream EBBG and Tianma DTS compatible
+strings and driver match tables. This does not establish vendor HAL,
+firmware, panel initialization or physical boot compatibility. Check the
+next workflow run for the result. No flashable image is produced.
