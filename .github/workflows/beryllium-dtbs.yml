@@ -181,7 +181,7 @@ jobs:
           make -j"$(nproc)" O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
           test -s out/arch/arm64/boot/Image
 
-      - name: Build five board DTBs and ten panel combinations
+      - name: Build five board DTBs and two panel overlays
         run: |
           set -euxo pipefail
           make -j1 O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- \
@@ -191,28 +191,23 @@ jobs:
             qcom/sdm845-beryllium-p2-v2.1.dtb \
             qcom/sdm845-beryllium-mp-v2.1.dtb \
             qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
-            qcom/sdm845-xiaomi-beryllium-tianma.dtbo \
-            qcom/sdm845-beryllium-p0-v2-ebbg.dtb \
-            qcom/sdm845-beryllium-p0-v2-tianma.dtb \
-            qcom/sdm845-beryllium-p0-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p0-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-p1-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p1-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-p2-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p2-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo
+          base=out/arch/arm64/boot/dts/qcom
           for file in \
             sdm845-beryllium-p0-v2.dtb sdm845-beryllium-p0-v2.1.dtb \
             sdm845-beryllium-p1-v2.1.dtb sdm845-beryllium-p2-v2.1.dtb \
             sdm845-beryllium-mp-v2.1.dtb \
-            sdm845-xiaomi-beryllium-ebbg.dtbo sdm845-xiaomi-beryllium-tianma.dtbo \
-            sdm845-beryllium-p0-v2-ebbg.dtb sdm845-beryllium-p0-v2-tianma.dtb \
-            sdm845-beryllium-p0-v2.1-ebbg.dtb sdm845-beryllium-p0-v2.1-tianma.dtb \
-            sdm845-beryllium-p1-v2.1-ebbg.dtb sdm845-beryllium-p1-v2.1-tianma.dtb \
-            sdm845-beryllium-p2-v2.1-ebbg.dtb sdm845-beryllium-p2-v2.1-tianma.dtb \
-            sdm845-beryllium-mp-v2.1-ebbg.dtb sdm845-beryllium-mp-v2.1-tianma.dtb; do
-            test -s "out/arch/arm64/boot/dts/qcom/$file"
+            sdm845-xiaomi-beryllium-ebbg.dtbo sdm845-xiaomi-beryllium-tianma.dtbo; do
+            test -s "$base/$file"
+          done
+          # Compose each native board DTB with each real panel overlay.
+          for board in p0-v2 p0-v2.1 p1-v2.1 p2-v2.1 mp-v2.1; do
+            fdtoverlay -i "$base/sdm845-beryllium-$board.dtb" \
+              -o "$base/sdm845-beryllium-$board-ebbg.dtb" "$base/sdm845-xiaomi-beryllium-ebbg.dtbo"
+            fdtoverlay -i "$base/sdm845-beryllium-$board.dtb" \
+              -o "$base/sdm845-beryllium-$board-tianma.dtb" "$base/sdm845-xiaomi-beryllium-tianma.dtbo"
+            test -s "$base/sdm845-beryllium-$board-ebbg.dtb"
+            test -s "$base/sdm845-beryllium-$board-tianma.dtb"
           done
 
       - name: Audit five-board and panel selection, power and memory
