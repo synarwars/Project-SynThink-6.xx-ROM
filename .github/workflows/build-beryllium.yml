@@ -122,8 +122,8 @@ jobs:
           # modules_install creates build/source symlinks to the full kernel tree.
           # They are useful on a device for external module builds, but must not be
           # followed into this diagnostic artifact (which would duplicate the source).
-          find out/module-staging/lib/modules -mindepth 2 -maxdepth 2 \
-            \( -name build -o -name source \) -type l -print -delete
+          find out/module-staging/lib/modules -type l -name build -print -delete
+          find out/module-staging/lib/modules -type l -name source -print -delete
           find out/module-staging -type f -name '*.ko' | sort > out/module-list.txt
           echo "Built modules: $(wc -l < out/module-list.txt)"
           cat out/module-list.txt
