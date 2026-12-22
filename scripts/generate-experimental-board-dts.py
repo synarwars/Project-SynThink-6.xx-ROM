@@ -155,6 +155,39 @@ def fingerprint_supply():
 fingerprint_supply_state = fingerprint_supply()
 
 
+def display_supplies():
+    # Vendor P0 display rails are shared by the five board roots.
+    source = (reference / "beryllium-p0.dtsi").read_text()
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    result = "\n/ {\n"
+    for name, pin, delay in (("disp_vci_vreg", 35, "start-delay-us"),
+                             ("disp_vddio_vreg", 90, "startup-delay-us")):
+        match = re.search(r'\b' + name + r':\s*' + name + r'\s*\{([^{}]*)\};', source)
+        if not match:
+            raise SystemExit("Missing vendor display supply: " + name)
+        body = match.group(1)
+        checks = [r'compatible\s*=\s*"regulator-fixed"\s*;',
+                  r'regulator-name\s*=\s*"' + name + r'"\s*;',
+                  r'\b' + delay + r'\s*=\s*<\s*4000\s*>\s*;',
+                  r'enable-active-high\s*;', r'regulator-boot-on\s*;',
+                  r'gpio\s*=\s*<&tlmm\s+' + str(pin) + r'\s+0\s*>\s*;']
+        if not all(re.search(pattern, body) for pattern in checks):
+            raise SystemExit("Unexpected vendor display supply: " + name)
+        # Upstream fixed-regulator uses startup-delay-us, including VCI.
+        result += f'''
+    synthink_{name}: regulator-{name.replace("_", "-")} {{
+        compatible = "regulator-fixed";
+        regulator-name = "{name}";
+        startup-delay-us = <4000>;
+        enable-active-high;
+        regulator-boot-on;
+        gpio = <&tlmm {pin} GPIO_ACTIVE_HIGH>;
+    }};
+'''
+    return result + "};\n"
+
+display_supply_states = display_supplies()
+
 d = Path("arch/arm64/boot/dts/qcom")
 boards = [("p0-v2", 60), ("p0-v2.1", 60), ("p1-v2.1", 61),
           ("p2-v2.1", 62), ("mp-v2.1", 69)]
@@ -187,7 +220,7 @@ for panel in ("ebbg", "tianma"):
             if text.count(token) != 1:
                 raise SystemExit("Unexpected upstream touchscreen reference: " + token)
             text = text.replace(token, "&synthink_" + state)
-        text += touch_states + display_states + fingerprint_states + fingerprint_supply_state
+        text += touch_states + display_states + fingerprint_states + fingerprint_supply_state + display_supply_states
         path.write_text(text.replace("VENDOR_MODEL", vendor_model).replace("PANEL", panel).replace("<ID 0>", "<%d 0>" % board_id))
         names.append(name + ".dtb")
 Path("out").mkdir(exist_ok=True)
