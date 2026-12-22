@@ -27,7 +27,7 @@ report = {"warning": "Textual comparison; phandles may differ. Not hardware vali
 dest = Path("out/audit/five-board-diffs")
 dest.mkdir(parents=True, exist_ok=True)
 for panel in ("ebbg", "tianma"):
-    trees = {board: source(base / f"sdm845-beryllium-experimental-{board}-{panel}.dtb") for board in boards}
+    trees = {board: source(base / f"sdm845-beryllium-{board}-{panel}.dtb") for board in boards}
     ref = trees["mp-v2.1"]
     entries = {}
     for board, tree in trees.items():
