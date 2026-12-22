@@ -22,3 +22,9 @@ Current 6.18 build has only upstream EBBG and Tianma trees; both have board-id <
 3. Port each board's actual differences into 6.18 DTS/DTSI using supported bindings; do not clone one tree and change IDs.
 4. Compile all five, inspect resolved properties and reserved memory, and check for duplicate or ambiguous selection. Preserve panel distinctions where required.
 5. Verify bootloader packaging/selection and vendor compatibility before physical boot testing. No flashable output until these gates pass.
+
+## Source inheritance finding
+
+The pinned downstream P1 board DTSI includes P0; P2 includes P1; MP includes P2. The pinctrl files follow the same chain. The inspected files contain only the include and license header for P1/P2/MP. This is a source-level observation, not proof that the complete compiled trees are identical: root SoC revision includes and other inherited files still matter.
+
+Build 69 succeeded but its root-property audit returned null for all properties due to an over-escaped regex. The subsequent audit fix requires model, compatible and board-id and checks the inheritance chain. Its next run is not yet verified. No new 6.18 board DTBs have been ported by this change.
