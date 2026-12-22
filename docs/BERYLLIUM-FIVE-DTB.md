@@ -243,3 +243,13 @@ The vendor FPC driver and its binding must be ported before these states
 can be used. This is not a fingerprint implementation or a boot fix.
 A follow-up commit corrects escaping in the generator; CI must verify it.
 Do not flash the experimental DTBs.
+
+## Shared fingerprint supply (experimental)
+
+The generator now validates the vendor P0 fp_vdd_vreg definition and adds a
+fixed regulator on GPIO94 (active high, always on, 4000 us startup delay) to
+all five board families and both panel variants. The vendor board include
+chain shares this definition. This is a supply description only: no FPC or
+Goodix driver or consumer has been ported. Verify the compiled tree and
+regulator behavior on hardware before any deployment. Do not flash these
+experimental DTBs. The next CI run must verify generation and compilation.
