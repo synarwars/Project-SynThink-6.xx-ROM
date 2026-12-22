@@ -107,3 +107,12 @@ This is a static check of the later-firmware layout only. It does not
 establish the actual firmware version, absence of other memory conflicts,
 or bootability. Five real board ports and Android vendor compatibility
 remain incomplete.
+
+## XBL gate result and overlap inventory
+
+Run 50955906069 succeeded with the XBL reservation check enabled for all
+12 DTBs. The memory inventory now also reports static reservations that
+intersect the XBL range in xbl_static_overlap_candidates. These are
+candidates for review, not automatically errors; dynamic allocations and
+firmware memory maps are not covered. Check the next run's audit artifact.
+No physical boot or Android vendor compatibility has been verified.
