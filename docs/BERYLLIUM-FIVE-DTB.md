@@ -166,3 +166,15 @@ ported and validated. Do not flash these candidates.
 
 Workflow run 50958782263 was queued at the time of this update; its result
 has not yet been verified.
+
+## Five-board comparison
+
+Run 50958782263 succeeded (build and metadata checks only). The workflow
+now compares decompiled candidate trees per panel against MP, excluding
+root model, board-id and msm-id. Reports and diffs are uploaded under
+out/audit/five-board-diffs and five-board-comparison.json. This exposes
+shared hardware descriptions rather than treating ten outputs as ten
+independent hardware ports. Textual differences can include phandles.
+The comparison does not implement the missing revision-specific hardware.
+The workflow now also triggers on changes to the board audit script.
+Do not flash the experimental candidates.
