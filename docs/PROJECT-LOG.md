@@ -219,3 +219,11 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Resolved config audit confirms UFS/QCOM, MMC/SDHCI-MSM, DRM_MSM, SCM/RPMH, Q6V5 PAS, RPMSG GLINK SMEM and both touchscreen drivers are built-in (`=y`).
 - Gap found: #41 staged zero `.ko` files and had no `Module.symvers`; the baseline config did not expose usable loadable-module support. This prevents meaningful preparation for proprietary vendor modules. Commit e3aa3c7 enables `MODULES` and `MODULE_UNLOAD`, adds hard config checks and reports module capability. It deliberately does not guess which vendor drivers should be `=m`.
 - Next: validate build #42, inspect module support and repeat the DT audit. Five-board/vendor mapping, vendor ABI, boot image/ramdisk, ramoops physical reservation and hardware boot remain unverified. Raw CI artifacts are not flashable.
+
+
+## 6.18: build 42 passed; module artifact cleanup
+- Run 50938116119 (#42) completed successfully using kernel source 8f94c99f8735d4746208ef26c3246b8008f251b1. Kernel release: 6.18.2-sdm845-g8f94c99f8735-dirty; Clang 18.1.8.
+- CONFIG_MODULES=y and CONFIG_MODULE_UNLOAD=y survived olddefconfig. MODPOST generated out/Module.symvers (SHA-256 20d3820aa1885044f77e6d0a83b1a9d6ddab0e74733f2bfb4b1e91560d64e047). No loadable drivers were selected as =m; this validates module infrastructure only, not vendor module integration.
+- Image and both panel DTBs compiled. Image SHA-256 a7428d30eb99ebe8bc1a0301d3ce511df14f98c1da1e9ec2b3f27917de329ad7; EBBG DTB b667630eac79c4cd6d0419d2845f472266a7c669036ec85082291716f036de33; Tianma DTB a0457767990a0fa288f2554e39032dd7a38f804eb64645c9db690c0e71ca8fd2.
+- Artifact 17497938903 uploaded at 756,578,215 bytes. Inspection found modules_install build/source symlinks caused the uploader to traverse the kernel source/build tree (107,526 files). Commit f54b060 removes those symlinks after modules_install and records module metadata separately to keep the next artifact focused. Verify the next run and artifact size.
+- Still not a flashable boot image. Android vendor ramdisk/header, vendor ABI, exact board mapping, safe hardware memory reservations and device boot remain unverified. Do not flash this test artifact.
