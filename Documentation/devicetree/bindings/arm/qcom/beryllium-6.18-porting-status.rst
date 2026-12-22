@@ -56,8 +56,14 @@ include with a revision inheritance chain:
   SDM845 v2 SoC description.
 * P0 v2.1 uses the same P0 shared device and pinctrl DTSIs, but switches to
   the SDM845 v2.1 SoC description.
-* P1 includes P0; P2 includes P1; MP includes P2. These are inheritance
-  layers, not independent full hardware descriptions.
+* P1 v2.1 uses the P1 pinctrl and P1 device layer; P1 device includes P0.
+* P2 v2.1 uses the P2 pinctrl and P2 device layer; P2 device includes P1.
+* MP v2.1 uses the MP pinctrl and MP device layer; MP device includes P2.
+  These are inheritance layers, not independent full hardware descriptions.
+* The downstream SDM845 v2.1 layer itself includes v2 and changes the SPMI
+  AHB-workaround property, GCC compatible, and Apps SMMU ASID-retention
+  property. The 6.18 port must map these differences to current bindings and
+  drivers rather than assuming the five board IDs alone distinguish them.
 
 This confirms that the five 6.18 targets should not be treated as five
 unrelated board designs. The current 6.18 skeletons still need a deliberate
