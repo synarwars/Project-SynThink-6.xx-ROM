@@ -275,3 +275,12 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 ## Build efficiency decision
 - Build #52's ccache result was 99.96% hits. Keep source/config builds separate from documentation and artifact audits. The new memory-audit workflow uses the already-uploaded artifact and does not invoke the kernel compiler.
 - Do not start another full kernel build unless kernel source, resolved config, toolchain, or build dependencies materially change.
+
+
+## 6.18 artifact-only memory audit executed
+- The audit was executed automatically from the repository; GitHub Actions run #1, ID 50944793660, completed successfully: https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50944793660
+- It downloaded the existing Build #52 artifact (run 50943622875); no kernel compilation occurred.
+- Candidate range checked: `0xb0000000..0xb0600000` (6 MiB), based on the user's historical successful 5.4.302 SynThink ramoops log.
+- Result for both EBBG and Tianma DTBs: no overlap with any fixed `/reserved-memory/reg` range. The report enumerates HYP, XBL, AOP, SMEM, QSEECom, camera, IPA, GPU, framebuffer and memory carveouts. Audit artifact: `beryllium-6.18-memory-audit`, artifact ID 17499267577, 672 bytes.
+- Safety boundary: no-overlap is not proof of safe RAM. The compiled upstream DTS uses a `/memory@80000000` placeholder with a zero-sized reg; this audit does not establish actual DRAM bounds, bootloader dynamic carveouts, FDT header memreserve entries, or secure-world ownership. Therefore ramoops remains disabled and the candidate address is not approved for use.
+- Workflow was updated to run on pushes limited to the audit workflow/script, while retaining manual dispatch. This lets the audit execute without user action and without triggering a kernel build.
