@@ -178,3 +178,14 @@ independent hardware ports. Textual differences can include phandles.
 The comparison does not implement the missing revision-specific hardware.
 The workflow now also triggers on changes to the board audit script.
 Do not flash the experimental candidates.
+
+## Vendor include inventory follow-up
+
+The build now inventories the five fetched vendor root include graphs and
+records file hashes, files unique to each board, changes versus MP, and
+unresolved includes in out/audit/vendor-board-source-inventory.json.
+The audit is limited to the fetched files and does not evaluate conditional
+preprocessing or prove that the complete vendor tree has been fetched.
+It is a source comparison aid, not a hardware port or boot validation.
+The five candidate board families still require revision-specific adaptation.
+Do not flash the experimental DTBs.
