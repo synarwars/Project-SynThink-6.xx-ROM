@@ -11,8 +11,6 @@ on:
       - 'scripts/**'
       - 'docs/**'
       - 'manifests/**'
-      - 'README.md'
-      - 'THIRD_PARTY_NOTICES.md'
       - 'Makefile'
       - 'Kconfig'
       - '.github/workflows/**'
