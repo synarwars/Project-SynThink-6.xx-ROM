@@ -2,7 +2,7 @@
 /* Experimental board skeleton; NOT a complete hardware port. */
 /* The common include supplies /dts-v1/ and the SoC description. */
 
-#include "sdm845-xiaomi-beryllium-common.dtsi"
+#include "sdm845-xiaomi-beryllium-p2.dtsi"
 
 / {
 	model = "Xiaomi Technologies, Inc. Beryllium P2 v2.1 (experimental)";
