@@ -126,17 +126,17 @@ fingerprint_states = fingerprint_pinctrl()
 def fingerprint_supply():
     # Shared vendor P0 supply; no fingerprint driver is implied.
     source = (reference / "beryllium-p0.dtsi").read_text()
-    source = re.sub(r'/\\*.*?\\*/|//[^\\n]*', '', source, flags=re.S)
-    match = re.search(r'fp_vdd_vreg:\\s*fp_vdd_vreg\\s*\\{([^{}]*)\\};', source)
+    source = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+    match = re.search(r'fp_vdd_vreg:\s*fp_vdd_vreg\s*\{([^{}]*)\};', source)
     if not match:
         raise SystemExit("Missing vendor fingerprint supply")
     body = match.group(1)
-    checks = [r'compatible\\s*=\\s*"regulator-fixed"\\s*;',
-              r'regulator-name\\s*=\\s*"fp_vdd_vreg"\\s*;',
-              r'startup-delay-us\\s*=\\s*<\\s*4000\\s*>\\s*;',
-              r'enable-active-high\\s*;',
-              r'gpio\\s*=\\s*<&tlmm\\s+94\\s+0>\\s*;',
-              r'regulator-always-on\\s*;']
+    checks = [r'compatible\s*=\s*"regulator-fixed"\s*;',
+              r'regulator-name\s*=\s*"fp_vdd_vreg"\s*;',
+              r'startup-delay-us\s*=\s*<\s*4000\s*>\s*;',
+              r'enable-active-high\s*;',
+              r'gpio\s*=\s*<&tlmm\s+94\s+0>\s*;',
+              r'regulator-always-on\s*;']
     if not all(re.search(pattern, body) for pattern in checks):
         raise SystemExit("Unexpected vendor fingerprint supply")
     return """
