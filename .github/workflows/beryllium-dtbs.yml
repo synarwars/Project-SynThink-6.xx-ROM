@@ -15,8 +15,7 @@ on:
       - 'THIRD_PARTY_NOTICES.md'
       - 'Makefile'
       - 'Kconfig'
-      - '.config'
-      - '.github/workflows/beryllium-dtbs.yml'
+      - '.github/workflows/**'
       - 'Documentation/devicetree/bindings/**'
   pull_request:
     branches: [kernel-6.18]
@@ -28,8 +27,7 @@ on:
       - 'scripts/**'
       - 'Makefile'
       - 'Kconfig'
-      - '.config'
-      - '.github/workflows/beryllium-dtbs.yml'
+      - '.github/workflows/**'
       - 'Documentation/devicetree/bindings/**'
   workflow_dispatch:
   workflow_call:
@@ -49,6 +47,23 @@ jobs:
     steps:
       - name: Checkout this kernel-6.18 revision
         uses: actions/checkout@v4
+
+      - name: Restore Clang compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            beryllium-618-clang18-${{ runner.os }}-
+
+      - name: Install kernel build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            clang-18 lld-18 llvm-18 ccache \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            bc bison flex libssl-dev libelf-dev device-tree-compiler \
+            make python3 rsync
 
       - name: Fetch pinned downstream Beryllium reference sources
         run: |
@@ -79,47 +94,41 @@ jobs:
             test -s "$dest"
           done
 
-      - name: Restore Clang compiler cache
-        uses: actions/cache/restore@v4
-        with:
-          path: ~/.ccache
-          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
-          restore-keys: |
-            beryllium-618-clang18-${{ runner.os }}-
-
-      - name: Install kernel build dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y --no-install-recommends \
-            clang-18 lld-18 llvm-18 ccache \
-            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
-            bc bison flex libssl-dev libelf-dev device-tree-compiler \
-            make python3 rsync
-
-      - name: Configure Linux 6.18 for SDM845
+      - name: Configure Android 13 and SDM845 kernel options
         run: |
           set -euxo pipefail
           clang-18 --version
           ccache --version
           mkdir -p out
-          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-            CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
-          # Android userspace baseline and Qualcomm transport/display prerequisites.
-          # Keep MAX77705's REGMAP_IRQ dependency explicit, as required by its MFD Kconfig.
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          # The MAX77705 MFD driver needs REGMAP_IRQ in this source revision.
           python3 - <<'PY'
           from pathlib import Path
           p = Path('drivers/mfd/Kconfig')
           s = p.read_text()
-          start = s.index('config MFD_MAX77705\\n')
-          end = s.index('\\nconfig ', start + 1)
+          start = s.index('config MFD_MAX77705' + chr(10))
+          end = s.index(chr(10) + 'config ', start + 1)
           block = s[start:end]
           if 'select REGMAP_IRQ' not in block:
               if 'select MFD_CORE' not in block:
                   raise SystemExit('Unexpected MFD_MAX77705 Kconfig block')
-              block = block.replace('select MFD_CORE', 'select MFD_CORE\\n\\tselect REGMAP_IRQ', 1)
+              block = block.replace('select MFD_CORE', 'select MFD_CORE' + chr(10) + chr(9) + 'select REGMAP_IRQ', 1)
               p.write_text(s[:start] + block + s[end:])
           PY
           scripts/config --file out/.config -e MODULES -e MODULE_UNLOAD
+          # Restore every module request from the SDM845 fragment before Kconfig resolution.
+          python3 - <<'PY'
+          from pathlib import Path
+          import subprocess
+          fragment = Path('arch/arm64/configs/sdm845.config').read_text().splitlines()
+          symbols = sorted({line.split('=', 1)[0][7:] for line in fragment if line.startswith('CONFIG_') and line.endswith('=m')})
+          if not symbols:
+              raise SystemExit('No module requests found in sdm845.config')
+          for symbol in symbols:
+              subprocess.run(['scripts/config', '--file', 'out/.config', '-m', symbol], check=True)
+          print(f'Restored {len(symbols)} module requests before olddefconfig')
+          PY
+          scripts/config --file out/.config -e NET -e UNIX -e INET
           scripts/config --file out/.config -e ANDROID_BINDER_IPC -e ANDROID_BINDERFS --set-str ANDROID_BINDER_DEVICES "binder,hwbinder,vndbinder"
           scripts/config --file out/.config -e CGROUPS -e CGROUP_BPF -e BPF_SYSCALL -e BPF
           scripts/config --file out/.config -e TMPFS -e TMPFS_XATTR -e TMPFS_POSIX_ACL -e OVERLAY_FS
@@ -131,18 +140,20 @@ jobs:
           scripts/config --file out/.config -e ARCH_QCOM -e MAILBOX -e COMMON_CLK -e COMMON_CLK_QCOM -e INTERCONNECT -e INTERCONNECT_QCOM -e REGULATOR
           scripts/config --file out/.config -e HWSPINLOCK -e HWSPINLOCK_QCOM -e QCOM_SMEM
           scripts/config --file out/.config -e QCOM_SCM -e QCOM_COMMAND_DB -e QCOM_RPMH -e QCOM_RPMHPD -e REGULATOR_QCOM_RPMH
-          scripts/config --file out/.config -e REMOTEPROC -e QCOM_Q6V5_PAS -e RPMSG -e RPMSG_QCOM_GLINK_SMEM
+          scripts/config --file out/.config -e REMOTEPROC -e QCOM_Q6V5_PAS -e RPMSG -e RPMSG_QCOM_GLINK -e RPMSG_QCOM_GLINK_SMEM
           scripts/config --file out/.config -e SCSI -e BLK_DEV_SD -e SCSI_UFSHCD -e SCSI_UFSHCD_PLATFORM -e SCSI_UFS_QCOM
           scripts/config --file out/.config -e MMC -e MMC_BLOCK -e MMC_SDHCI -e MMC_SDHCI_PLTFM -e MMC_SDHCI_MSM
           scripts/config --file out/.config -e DRM_MSM -e SPI -e I2C -e INPUT_TOUCHSCREEN
           scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
           scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
-          for opt in ANDROID_BINDER_IPC ANDROID_BINDERFS MODULES MODULE_UNLOAD CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG; do
+          for opt in ANDROID_BINDER_IPC ANDROID_BINDERFS MODULES MODULE_UNLOAD REGMAP_IRQ CGROUPS BPF_SYSCALL TMPFS EXT4_FS F2FS_FS BLK_DEV_DM DM_VERITY SECURITY_SELINUX SECCOMP SECCOMP_FILTER FS_ENCRYPTION PSTORE PSTORE_RAM PSTORE_CONSOLE PSTORE_PMSG HWSPINLOCK HWSPINLOCK_QCOM QCOM_SMEM RPMSG_QCOM_GLINK RPMSG_QCOM_GLINK_SMEM QCOM_Q6V5_PAS INPUT_TOUCHSCREEN; do
             grep -qx "CONFIG_${opt}=y" out/.config || { echo "::error::Required CONFIG_${opt}=y missing after olddefconfig"; exit 1; }
           done
+          for opt in DRM_PANEL_EBBG_FT8719 DRM_PANEL_NOVATEK_NT36672A TOUCHSCREEN_NOVATEK_NVT_TS TOUCHSCREEN_EDT_FT5X06; do
+            grep -qx "CONFIG_${opt}=y" out/.config || { echo "::error::Early panel/touch driver CONFIG_${opt}=y missing"; exit 1; }
+          done
           grep -qx 'CONFIG_ANDROID_BINDER_DEVICES="binder,hwbinder,vndbinder"' out/.config
-          grep -E '^(CONFIG_ARM64=y|CONFIG_ARCH_QCOM=y|CONFIG_MODULES=y)' out/.config
 
       - name: Inventory pinned vendor source and board inheritance
         run: |
@@ -165,19 +176,17 @@ jobs:
           grep -F '#include "sdm845-xiaomi-beryllium-p1.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p2.dtsi
           grep -F '#include "sdm845-xiaomi-beryllium-p2.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-mp.dtsi
 
-      - name: Build Linux kernel Image and modules
+      - name: Build kernel Image and modules
         run: |
           set -euxo pipefail
           ccache -z
-          make -j"$(nproc)" O=out ARCH=arm64 LLVM=-18 \
-            CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
+          make -j"$(nproc)" O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
           test -s out/arch/arm64/boot/Image
 
       - name: Build five board DTBs and ten panel combinations
         run: |
           set -euxo pipefail
-          make -j1 O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-            CROSS_COMPILE=aarch64-linux-gnu- \
+          make -j1 O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
@@ -196,30 +205,19 @@ jobs:
             qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
             qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
           for file in \
-            sdm845-beryllium-p0-v2.dtb \
-            sdm845-beryllium-p0-v2.1.dtb \
-            sdm845-beryllium-p1-v2.1.dtb \
-            sdm845-beryllium-p2-v2.1.dtb \
+            sdm845-beryllium-p0-v2.dtb sdm845-beryllium-p0-v2.1.dtb \
+            sdm845-beryllium-p1-v2.1.dtb sdm845-beryllium-p2-v2.1.dtb \
             sdm845-beryllium-mp-v2.1.dtb \
-            sdm845-xiaomi-beryllium-ebbg.dtbo \
-            sdm845-xiaomi-beryllium-tianma.dtbo \
-            sdm845-beryllium-p0-v2-ebbg.dtb \
-            sdm845-beryllium-p0-v2-tianma.dtb \
-            sdm845-beryllium-p0-v2.1-ebbg.dtb \
-            sdm845-beryllium-p0-v2.1-tianma.dtb \
-            sdm845-beryllium-p1-v2.1-ebbg.dtb \
-            sdm845-beryllium-p1-v2.1-tianma.dtb \
-            sdm845-beryllium-p2-v2.1-ebbg.dtb \
-            sdm845-beryllium-p2-v2.1-tianma.dtb \
-            sdm845-beryllium-mp-v2.1-ebbg.dtb \
-            sdm845-beryllium-mp-v2.1-tianma.dtb; do
+            sdm845-xiaomi-beryllium-ebbg.dtbo sdm845-xiaomi-beryllium-tianma.dtbo \
+            sdm845-beryllium-p0-v2-ebbg.dtb sdm845-beryllium-p0-v2-tianma.dtb \
+            sdm845-beryllium-p0-v2.1-ebbg.dtb sdm845-beryllium-p0-v2.1-tianma.dtb \
+            sdm845-beryllium-p1-v2.1-ebbg.dtb sdm845-beryllium-p1-v2.1-tianma.dtb \
+            sdm845-beryllium-p2-v2.1-ebbg.dtb sdm845-beryllium-p2-v2.1-tianma.dtb \
+            sdm845-beryllium-mp-v2.1-ebbg.dtb sdm845-beryllium-mp-v2.1-tianma.dtb; do
             test -s "out/arch/arm64/boot/dts/qcom/$file"
           done
 
-      - name: Install DTB audit utilities
-        run: sudo apt-get install -y device-tree-compiler
-
-      - name: Audit all five board and ten panel DTBs
+      - name: Audit five-board and panel selection, power and memory
         run: |
           set -euxo pipefail
           python3 scripts/audit-five-board-selection.py
@@ -234,250 +232,19 @@ jobs:
         run: |
           set -euxo pipefail
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- INSTALL_MOD_PATH="$PWD/out/module-staging" modules_install
-          find out/module-staging/lib/modules -type f -name '*.ko*' | sort > out/module-list.txt
+          test -d out/module-staging/lib/modules
+          find out/module-staging -type f \( -name '*.ko' -o -name '*.ko.gz' -o -name '*.ko.xz' -o -name '*.ko.zst' \) | sort > out/module-list.txt
           tar -C out/module-staging --exclude='*/build' --exclude='*/source' -czf out/kernel-modules.tar.gz lib/modules
           find out/module-staging/lib/modules -maxdepth 2 -type f -printf '%P\\n' | sort > out/module-metadata-list.txt
-          if grep -q '^CONFIG_.*=m          echo "Installed modules: $(wc -l < out/module-list.txt)"
-
-      - name: Complete Android, display/input, platform and handoff audits
-        run: |
-          set -euxo pipefail
-          mkdir -p out/audit/input-display out/audit/handoff
-          grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
-          grep -E '^CONFIG_.*=m        if: success()
-        run: |
-          set -euxo pipefail
-          mkdir -p out/audit
-          {
-            echo "Branch: $GITHUB_REF_NAME"
-            echo "Commit: $GITHUB_SHA"
-            echo "Run: $GITHUB_RUN_ID"
-            clang-18 --version
-            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-              CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
-          } > out/audit/build-provenance.txt
-          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
-          sha256sum "${files[@]}" > out/audit/SHA256SUMS
-          ccache -s > out/audit/ccache-stats.txt
-
-      - name: Save Clang compiler cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.ccache
-          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
-
-      - name: Upload kernel and DTB test artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: beryllium-linux-6.18-kernel-five-boards-ten-panel-combinations
-          path: |
-            out/arch/arm64/boot/Image
-            out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
-            out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
-            out/.config
-            out/Module.symvers
-            out/module-list.txt
-            out/kernel-modules.tar.gz
-            out/audit/
-          if-no-files-found: error
-          retention-days: 14
- out/.config > out/audit/module-config.txt || true
-          if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
-          python3 - <<'PY'
-          from pathlib import Path
-          config = {}
-          for line in Path('out/.config').read_text().splitlines():
-              if line.startswith('CONFIG_') and '=' in line:
-                  k, v = line.split('=', 1)
-                  config[k] = v
-          keys = ['ANDROID_BINDER_IPC', 'ANDROID_BINDERFS', 'ANDROID_BINDER_DEVICES',
-                  'SECCOMP', 'SECCOMP_FILTER', 'CGROUPS', 'CGROUP_BPF', 'BPF_SYSCALL',
-                  'NAMESPACES', 'USER_NS', 'PID_NS', 'NET_NS', 'TMPFS', 'TMPFS_XATTR',
-                  'TMPFS_POSIX_ACL', 'OVERLAY_FS', 'SECURITY', 'SECURITY_SELINUX',
-                  'FS_ENCRYPTION', 'FS_VERITY', 'DM_VERITY', 'BLK_DEV_DM',
-                  'FUSE_FS', 'F2FS_FS', 'EXT4_FS', 'DMA_SHARED_BUFFER',
-                  'DMABUF_HEAPS', 'DMABUF_HEAPS_SYSTEM', 'PSTORE', 'PSTORE_RAM']
-          report = ['Final config audit; absent does not distinguish disabled from unavailable.']
-          report += [f'CONFIG_{k}={config.get("CONFIG_" + k, "not set or unavailable")}' for k in keys]
-          Path('out/audit/android-config-audit.txt').write_text('\\n'.join(report) + '\\n')
-          print('\\n'.join(report))
-          groups = {
-              'module_support': ['MODULES', 'MODULE_UNLOAD', 'MODVERSIONS', 'MODULE_SIG'],
-              'storage': ['SCSI_UFSHCD', 'SCSI_UFSHCD_PLATFORM', 'SCSI_UFS_QCOM', 'MMC', 'MMC_SDHCI_MSM'],
-              'display_gpu': ['DRM', 'DRM_MSM', 'DRM_PANEL', 'BACKLIGHT_CLASS_DEVICE'],
-              'firmware_power': ['QCOM_SCM', 'QCOM_RPMH', 'QCOM_RPMHPD', 'QCOM_COMMAND_DB', 'REGULATOR_QCOM_RPMH'],
-              'remoteproc': ['REMOTEPROC', 'QCOM_Q6V5_PAS', 'RPMSG', 'RPMSG_QCOM_GLINK_SMEM'],
-              'input': ['INPUT', 'INPUT_EVDEV', 'I2C', 'SPI', 'INPUT_TOUCHSCREEN', 'TOUCHSCREEN_NOVATEK_NVT_TS', 'TOUCHSCREEN_EDT_FT5X06']
-          }
-          platform = ['Informational platform driver config audit; not vendor ABI or hardware validation.']
-          for group, names in groups.items():
-              platform.append('[' + group + ']')
-              platform.extend(f'CONFIG_{name}={config.get("CONFIG_" + name, "not set or unavailable")}' for name in names)
-          Path('out/audit/platform-driver-config.txt').write_text('\\n'.join(platform) + '\\n')
-          PY
-          python3 - <<'PY'
-          import subprocess
-          from pathlib import Path
-          def get(dtb, *args):
-              if args[0] == '-t':
-                  command = ['fdtget', '-t', args[1], str(dtb), *args[2:]]
-              else:
-                  command = ['fdtget', args[0], str(dtb), *args[1:]]
-              return subprocess.check_output(command, text=True, stderr=subprocess.DEVNULL).strip()
-          def walk(dtb, node):
-              yield node
-              for child in get(dtb, '-l', node).splitlines():
-                  yield from walk(dtb, node.rstrip('/') + '/' + child)
-          files = sorted(Path('out/arch/arm64/boot/dts/qcom').glob('sdm845-beryllium-*-*.dtb'))
-          if len(files) != 10:
-              raise SystemExit(f'Expected ten panel DTBs, got {len(files)}')
-          for dtb in files:
-              inventory, lines = [], ['Compiled DT inspection; not hardware validation.']
-              for node in walk(dtb, '/'):
-                  try:
-                      compatible = get(dtb, '-t', 's', node, 'compatible')
-                  except subprocess.CalledProcessError:
-                      continue
-                  inventory.append(f'{node} | {compatible}')
-                  if any(x in (node + ' ' + compatible).lower() for x in ('novatek', 'focaltech', 'panel', 'touch', 'backlight', 'display', 'dsi', 'mdss', 'gpu', 'adreno')):
-                      try:
-                          status = get(dtb, '-t', 's', node, 'status')
-                      except subprocess.CalledProcessError:
-                          status = 'okay (default)'
-                      lines.append(f'{node} | {compatible} | status={status}')
-              if not inventory:
-                  raise RuntimeError(f'No compatible properties in {dtb}')
-              Path('out/audit/input-display', dtb.stem + '-all-compatible.txt').write_text('\\n'.join(inventory) + '\\n')
-              lines.insert(1, f'Compatible properties discovered: {len(inventory)}')
-              Path('out/audit/input-display', dtb.stem + '.txt').write_text('\\n'.join(lines) + '\\n')
-          PY
-          for dtb in out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb; do
-            test -s "$dtb"
-            name="$(basename "$dtb" .dtb)"
-            {
-              echo "DTB: $name"
-              echo "Root properties:"
-              fdtget -p "$dtb" /
-              echo "Chosen properties:"
-              fdtget -p "$dtb" /chosen || true
-              for prop in bootargs stdout-path; do
-                printf '%s: ' "$prop"
-                fdtget -t s "$dtb" /chosen "$prop" 2>/dev/null || echo "not present"
-              done
-              echo "Board ID (hex cells):"
-              fdtget -t x "$dtb" / qcom,board-id
-              echo "MSM ID (hex cells):"
-              fdtget -t x "$dtb" / qcom,msm-id
-            } > "out/audit/handoff/$name.txt"
-          done
-          count=$(find out/arch/arm64/boot/dts/qcom -maxdepth 1 -name 'sdm845-beryllium-*.dtb' | wc -l)
-          test "$count" -eq 15
-          printf 'Native five-board/panel DTBs: %s\\nBoot image: not packaged\\nHardware boot: not tested\\n' "$count" | tee out/audit/handoff/status.txt
-          python3 - <<'PY'
-          from pathlib import Path
-          import struct
-          image = Path('out/arch/arm64/boot/Image')
-          with image.open('rb') as f:
-              header = f.read(64)
-          if len(header) != 64 or header[56:60] != bytes.fromhex('41524d64'):
-              raise SystemExit('Invalid arm64 Image header')
-          text_offset, image_size, flags = struct.unpack_from('<QQQ', header, 8)
-          report = ['ARM64 Image header verified', f'file_size={image.stat().st_size}',
-                    f'text_offset={text_offset:#x}', f'image_size={image_size:#x}',
-                    f'flags={flags:#x}', 'Android boot image: not packaged',
-                    'Vendor ramdisk and boot header: not verified', 'Hardware boot: not tested']
-          Path('out/audit/image-header.txt').write_text('\\n'.join(report) + '\\n')
-          print('\\n'.join(report))
-          PY
-
-      - name: Record build outputs and checksums
-        if: success()
-        run: |
-          set -euxo pipefail
-          mkdir -p out/audit
-          {
-            echo "Branch: $GITHUB_REF_NAME"
-            echo "Commit: $GITHUB_SHA"
-            echo "Run: $GITHUB_RUN_ID"
-            clang-18 --version
-            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-              CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
-          } > out/audit/build-provenance.txt
-          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
-          sha256sum "${files[@]}" > out/audit/SHA256SUMS
-          ccache -s > out/audit/ccache-stats.txt
-
-      - name: Save Clang compiler cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.ccache
-          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
-
-      - name: Upload kernel and DTB test artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: beryllium-linux-6.18-kernel-five-boards-ten-panel-combinations
-          path: |
-            out/arch/arm64/boot/Image
-            out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
-            out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
-            out/.config
-            out/Module.symvers
-            out/module-list.txt
-            out/kernel-modules.tar.gz
-            out/audit/
-          if-no-files-found: error
-          retention-days: 14
- out/.config; then test -s out/module-list.txt; fi
+          if grep -q '^CONFIG_.*=m$' out/.config; then test -s out/module-list.txt; fi
           test -s out/kernel-modules.tar.gz
-          echo "Installed modules: $(wc -l < out/module-list.txt)"
 
       - name: Complete Android, display/input, platform and handoff audits
         run: |
           set -euxo pipefail
           mkdir -p out/audit/input-display out/audit/handoff
           grep -E '^(CONFIG_(PSTORE|PSTORE_RAM|PSTORE_CONSOLE|PSTORE_PMSG|DRM_MSM|TOUCHSCREEN_NOVATEK_NVT_TS|MODULES|CMDLINE|ANDROID_BINDER|QCOM_SMEM))' out/.config > out/audit/config-summary.txt || true
-          grep -E '^CONFIG_.*=m        if: success()
-        run: |
-          set -euxo pipefail
-          mkdir -p out/audit
-          {
-            echo "Branch: $GITHUB_REF_NAME"
-            echo "Commit: $GITHUB_SHA"
-            echo "Run: $GITHUB_RUN_ID"
-            clang-18 --version
-            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-              CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
-          } > out/audit/build-provenance.txt
-          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
-          sha256sum "${files[@]}" > out/audit/SHA256SUMS
-          ccache -s > out/audit/ccache-stats.txt
-
-      - name: Save Clang compiler cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: ~/.ccache
-          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
-
-      - name: Upload kernel and DTB test artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: beryllium-linux-6.18-kernel-five-boards-ten-panel-combinations
-          path: |
-            out/arch/arm64/boot/Image
-            out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
-            out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
-            out/.config
-            out/Module.symvers
-            out/module-list.txt
-            out/kernel-modules.tar.gz
-            out/audit/
-          if-no-files-found: error
-          retention-days: 14
- out/.config > out/audit/module-config.txt || true
+          grep -E '^CONFIG_.*=m$' out/.config > out/audit/module-config.txt || true
           if test -f out/modules.order; then cp out/modules.order out/audit/modules.order; fi
           python3 - <<'PY'
           from pathlib import Path
@@ -495,8 +262,8 @@ jobs:
                   'DMABUF_HEAPS', 'DMABUF_HEAPS_SYSTEM', 'PSTORE', 'PSTORE_RAM']
           report = ['Final config audit; absent does not distinguish disabled from unavailable.']
           report += [f'CONFIG_{k}={config.get("CONFIG_" + k, "not set or unavailable")}' for k in keys]
-          Path('out/audit/android-config-audit.txt').write_text('\\n'.join(report) + '\\n')
-          print('\\n'.join(report))
+          Path('out/audit/android-config-audit.txt').write_text(chr(10).join(report) + chr(10))
+          print(chr(10).join(report))
           groups = {
               'module_support': ['MODULES', 'MODULE_UNLOAD', 'MODVERSIONS', 'MODULE_SIG'],
               'storage': ['SCSI_UFSHCD', 'SCSI_UFSHCD_PLATFORM', 'SCSI_UFS_QCOM', 'MMC', 'MMC_SDHCI_MSM'],
@@ -509,7 +276,7 @@ jobs:
           for group, names in groups.items():
               platform.append('[' + group + ']')
               platform.extend(f'CONFIG_{name}={config.get("CONFIG_" + name, "not set or unavailable")}' for name in names)
-          Path('out/audit/platform-driver-config.txt').write_text('\\n'.join(platform) + '\\n')
+          Path('out/audit/platform-driver-config.txt').write_text(chr(10).join(platform) + chr(10))
           PY
           python3 - <<'PY'
           import subprocess
@@ -543,9 +310,9 @@ jobs:
                       lines.append(f'{node} | {compatible} | status={status}')
               if not inventory:
                   raise RuntimeError(f'No compatible properties in {dtb}')
-              Path('out/audit/input-display', dtb.stem + '-all-compatible.txt').write_text('\\n'.join(inventory) + '\\n')
+              Path('out/audit/input-display', dtb.stem + '-all-compatible.txt').write_text(chr(10).join(inventory) + chr(10))
               lines.insert(1, f'Compatible properties discovered: {len(inventory)}')
-              Path('out/audit/input-display', dtb.stem + '.txt').write_text('\\n'.join(lines) + '\\n')
+              Path('out/audit/input-display', dtb.stem + '.txt').write_text(chr(10).join(lines) + chr(10))
           PY
           for dtb in out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb; do
             test -s "$dtb"
@@ -582,8 +349,8 @@ jobs:
                     f'text_offset={text_offset:#x}', f'image_size={image_size:#x}',
                     f'flags={flags:#x}', 'Android boot image: not packaged',
                     'Vendor ramdisk and boot header: not verified', 'Hardware boot: not tested']
-          Path('out/audit/image-header.txt').write_text('\\n'.join(report) + '\\n')
-          print('\\n'.join(report))
+          Path('out/audit/image-header.txt').write_text(chr(10).join(report) + chr(10))
+          print(chr(10).join(report))
           PY
 
       - name: Record build outputs and checksums
@@ -596,8 +363,7 @@ jobs:
             echo "Commit: $GITHUB_SHA"
             echo "Run: $GITHUB_RUN_ID"
             clang-18 --version
-            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
-              CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
+            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
           } > out/audit/build-provenance.txt
           files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config out/Module.symvers out/kernel-modules.tar.gz)
           sha256sum "${files[@]}" > out/audit/SHA256SUMS
@@ -621,6 +387,7 @@ jobs:
             out/.config
             out/Module.symvers
             out/module-list.txt
+            out/module-metadata-list.txt
             out/kernel-modules.tar.gz
             out/audit/
           if-no-files-found: error
