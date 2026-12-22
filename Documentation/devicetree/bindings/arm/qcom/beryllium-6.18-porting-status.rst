@@ -78,15 +78,17 @@ Required work before marking the five DTBs complete
 Validation status
 =================
 
-The five base board DTBs and two panel DTBOs have passed the GitHub Actions
-build job at commit 24029678a2f1c059ebd219e71f7087a298f4b195. That run
-uploaded the artifact beryllium-linux-6.18-dtbs-and-panel-overlays.
+The five base board DTBs, two panel DTBOs, and all ten composite
+board/panel DTBs passed the GitHub Actions build job at commit
+8fb52b4a5c697e615d7bcd52f82a8c118bb380dd. The run uploaded the artifact
+beryllium-linux-6.18-five-boards-ten-panel-combinations.
 
-The first parallel build of the ten composite DTBs failed because Kbuild invoked
-the shared EBBG overlay target more than once concurrently, racing on the same
-DTBO dependency file. The workflow now builds the small Beryllium DTB target
-set serially (-j1) to avoid this shared-target race. The corrected run must
-still pass before composite DTB compilation can be considered validated.
+The workflow builds the small Beryllium target set serially (-j1) to avoid
+concurrent writes to a shared overlay dependency. A subsequent source
+cleanup removes the MP board/MSM identifiers from the common DTSI so that
+only the five board-specific DTS files define those bootloader identifiers.
+That cleanup requires its own CI build.
+
 No dtbs_check result, overlay-application test, or handset boot test is
 recorded. The five board DTBs must remain experimental until those checks
 are completed.
