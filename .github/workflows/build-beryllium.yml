@@ -383,7 +383,8 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out/audit/handoff
-          for dtb in out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb; do
+          for dtb in out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-beryllium-experimental-*.dtb; do
+            test -s "$dtb"
             name="$(basename "$dtb" .dtb)"
             {
               echo "DTB: $name"
@@ -404,7 +405,10 @@ jobs:
           # Two upstream panel trees are not five verified vendor board variants.
           count=$(find out/arch/arm64/boot/dts/qcom -maxdepth 1 -name 'sdm845-xiaomi-beryllium-*.dtb' | wc -l)
           test "$count" -eq 2
-          printf 'Compiled panel DTBs: %s\nVendor board mapping: unverified\nBoot image: not packaged\n' "$count" | tee out/audit/handoff/status.txt
+          experimental=$(find out/arch/arm64/boot/dts/qcom -maxdepth 1 -name 'sdm845-beryllium-experimental-*.dtb' | wc -l)
+          test "$experimental" -eq 10
+          printf 'Experimental DTBs: %s (not validated for boot)\n' "$experimental" | tee -a out/audit/handoff/status.txt
+          printf 'Compiled panel DTBs: %s\nVendor board mapping: unverified\nBoot image: not packaged\n' "$count" | tee -a out/audit/handoff/status.txt
       - name: Check Android boot image prerequisites
         run: |
           set -euo pipefail
