@@ -33,3 +33,7 @@ Full AOSP is a multi-repository source tree. Use repo manifests for upstream sou
 - The #42 diagnostic artifact was unusually large (about 756 MB) because module staging symlinks exposed the kernel source/build tree. The workflow now removes those symlinks before artifact upload; the next run must verify the smaller artifact.
 - **Not flashable / not boot-tested.** Vendor ramdisk and ABI, board mapping, safe memory reservations, and hardware boot are not verified.
 - Build #42: https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50938116119
+
+
+### CI artifact cleanup follow-up
+The attempt to reduce the 756 MB #42 artifact by removing module staging symlinks has not yet passed CI. Runs #43, #46 and #48 failed before job creation; a simplified cleanup was committed as 775929f, but its result is not confirmed. Build #42 remains the last verified successful compile. No flashable image or hardware boot test exists.
