@@ -17,7 +17,7 @@ def prop(path, name):
 report = {"warning": "Experimental only; identical IDs do not establish board compatibility.", "targets": {}}
 for board, expected in boards.items():
     for panel in ("ebbg", "tianma"):
-        name = f"sdm845-beryllium-experimental-{board}-{panel}.dtb"
+        name = f"sdm845-beryllium-{board}-{panel}.dtb"
         path = base / name
         if not path.is_file():
             raise SystemExit(f"Missing {name}")
