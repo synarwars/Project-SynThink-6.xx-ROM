@@ -20,6 +20,22 @@ for name in names:
                     "board_id": ids, "direct_includes": includes}
     if not ids:
         raise SystemExit(f"Missing explicit board-id in {name}; inspect reference")
+# Inventory the board-specific includes separately; these are downstream
+# sources, not 6.18-compatible DTSI files. Do not compile them as-is.
+include_report = {}
+for name in ["beryllium-p0-pinctrl.dtsi", "beryllium-p1-pinctrl.dtsi",
+             "beryllium-p2-pinctrl.dtsi", "beryllium-mp-pinctrl.dtsi",
+             "beryllium-p0.dtsi", "beryllium-p1.dtsi", "beryllium-p2.dtsi",
+             "beryllium-mp.dtsi", "beryllium-audio-overlay.dtsi"]:
+    path = boards / name
+    data = path.read_bytes()
+    text = data.decode("utf-8")
+    include_report[name] = {
+        "sha256": hashlib.sha256(data).hexdigest(),
+        "bytes": len(data),
+        "direct_includes": re.findall(r'#include\\s*["<]([^">]+)[">]', text),
+    }
+report["board_specific_includes"] = include_report
 out = Path("out/audit/vendor-reference.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=2) + "\n")
