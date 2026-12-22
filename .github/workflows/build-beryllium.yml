@@ -176,7 +176,7 @@ jobs:
           grep -qx 'CONFIG_PSTORE_RAM=y' out/.config
           grep -qx 'CONFIG_PSTORE_CONSOLE=y' out/.config
           grep -qx 'CONFIG_PSTORE_PMSG=y' out/.config
-      - name: Generate experimental board scaffolds
+      - name: Generate experimental board and panel combinations
         run: python3 project-tools/scripts/generate-experimental-board-dts.py
       - name: Build kernel and DTBs
         run: |
