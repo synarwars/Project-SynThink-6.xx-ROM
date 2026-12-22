@@ -193,7 +193,7 @@ jobs:
       - name: Build five board DTBs and two panel overlays
         run: |
           set -euxo pipefail
-          make -j1 O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS=-@ \
+          make -j"$(nproc)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 CC='ccache clang' CROSS_COMPILE=aarch64-linux-gnu- DTC_FLAGS=-@ \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
