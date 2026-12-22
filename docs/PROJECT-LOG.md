@@ -195,3 +195,11 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Runs #37 (50936606618) and #38 (50936632806) succeeded. #38 emitted only audit headers for the filtered input/display report; no matching nodes were reported.
 - Commit a3d5bc6 expands matching to node paths and additional display/GPU terms. Commit 2d7dec1 exports all compatible nodes per DTB and explicitly reports empty matches. This is diagnostic only; inspect the next run before drawing conclusions.
 - Five-board mapping, vendor compatibility, safe memory map and boot image remain unverified. Test outputs are not flashable.
+
+
+## 6.18: build 40 verified; DT inventory audit bug corrected
+- Run #40 (50937048852) completed successfully. Kernel release: 6.18.2-sdm845-g8f94c99f8735-dirty; source snapshot: 8f94c99f8735d4746208ef26c3246b8008f251b1; clang 18.1.8.
+- ARM64 Image size: 22,798,848 bytes; header magic, text offset 0x80000, image size 0x1630000 and flags 0xa passed the workflow check. Both upstream panel DTBs compiled. Artifact 17495957670 uploaded (9,914,051 bytes); ccache hit 2402/2404 cacheable calls (99.92%).
+- Important correction: review found the compiled-node audit helper placed the DTB argument before the type argument for `fdtget -t s`. Because missing-property errors were caught as ordinary absent properties, this could produce an empty inventory while the step still passed. The run #40 filtered report is therefore not valid evidence that nodes are absent.
+- Commit c3b3559 fixes option/argument ordering and makes an entirely unreadable compatible-property inventory fail the audit instead of silently passing. The next workflow run must verify actual compatible-node counts and panel/touch/GPU matches.
+- Still not a bootable build: no Android boot image or vendor ramdisk is packaged, no verified vendor ABI or five-board mapping exists, and no hardware boot test has occurred. Do not flash the raw test artifact. No ramoops address has been assigned because the vendor memory map is not verified.
