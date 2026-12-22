@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: Kaiyaa77Ar/kernel_419_xiaomi_beryllium
-          ref: 3f39a192faeb5c4db761e21cfc6dabeaf2a
+          ref: 1caca3f39a192faeb5c4db761e21cfc6dabeaf2a
           path: vendor-reference
           sparse-checkout: |
             arch/arm64/boot/dts/xiaomi/beryllium
