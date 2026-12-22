@@ -29,6 +29,7 @@ jobs:
           test -f COPYING
           test -f arch/arm64/configs/sdm845.config
           make O=out ARCH=arm64 sdm845.config
+          make O=out ARCH=arm64 olddefconfig
           make -j1 O=out ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
@@ -36,16 +37,11 @@ jobs:
             qcom/sdm845-beryllium-p2-v2.1.dtb \
             qcom/sdm845-beryllium-mp-v2.1.dtb \
             qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
-            qcom/sdm845-xiaomi-beryllium-tianma.dtbo \
-            qcom/sdm845-beryllium-p0-v2-ebbg.dtb \
-            qcom/sdm845-beryllium-p0-v2-tianma.dtb \
-            qcom/sdm845-beryllium-p0-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p0-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-p1-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p1-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-p2-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-p2-v2.1-tianma.dtb \
-            qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
-            qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo
+          base=out/arch/arm64/boot/dts/qcom
+          for board in p0-v2 p0-v2.1 p1-v2.1 p2-v2.1 mp-v2.1; do
+            fdtoverlay -i "$base/sdm845-beryllium-$board.dtb" -o "$base/sdm845-beryllium-$board-ebbg.dtb" "$base/sdm845-xiaomi-beryllium-ebbg.dtbo"
+            fdtoverlay -i "$base/sdm845-beryllium-$board.dtb" -o "$base/sdm845-beryllium-$board-tianma.dtb" "$base/sdm845-xiaomi-beryllium-tianma.dtbo"
+          done
           find out/arch/arm64/boot/dts/qcom -maxdepth 1 -type f \
             \( -name 'sdm845-beryllium-*.dtb' -o -name 'sdm845-xiaomi-beryllium-*.dtbo' \) -size +0c -print
