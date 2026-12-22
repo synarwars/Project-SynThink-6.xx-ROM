@@ -31,10 +31,11 @@ validation of the bootloader's board identification on each physical device.
 Current implementation
 ======================
 
-* Each board DTS includes sdm845-xiaomi-beryllium-common.dtsi and sets its
-  model, compatible, board ID, and MSM ID.
+* Each board DTS sets its model, compatible, board ID, and MSM ID, then
+  includes the appropriate P0/P1/P2/MP structural device layer. The P0 layer
+  includes sdm845-xiaomi-beryllium-common.dtsi.
 * The common DTSI supplies the SDM845 base description, PMIC descriptions,
-  reserved-memory layout, and shared device nodes.
+  reserved-memory layout, and the currently ported shared device nodes.
 * EBBG and Tianma are represented by separate overlay sources:
   sdm845-xiaomi-beryllium-ebbg.dtso and
   sdm845-xiaomi-beryllium-tianma.dtso.
@@ -79,6 +80,32 @@ to current upstream SDM845 labels, bindings and drivers. The downstream
 pinctrl inheritance is also P0 -> P1 -> P2 -> MP; the 6.18 touchscreen
 GPIO31/32 states already exist in the common DTSI, so they are not duplicated
 in separate per-board pinctrl files.
+
+P0 hardware audit (downstream comparison)
+==========================================
+
+The downstream P0 device layer contains additional Beryllium-specific
+hardware descriptions that are not represented by the current 6.18 P0
+inheritance layer yet. The audit identified, among others:
+
+* Display fixed regulators disp_vci_vreg (TLMM GPIO35) and
+  disp_vddio_vreg (TLMM GPIO90), plus the fingerprint supply on GPIO94.
+* Fingerprint nodes and their GPIO37 reset / GPIO121 interrupt wiring.
+* SD card detect on TLMM GPIO126.
+* Display-panel-specific supply/reset and backlight configuration, including
+  panel reset on TLMM GPIO6.
+* Additional camera, LED-flash, charger, fuel-gauge, haptics, audio-amplifier,
+  USB PHY and thermal-zone configuration.
+
+These are recorded as porting targets, not copied verbatim: the downstream
+4.19 source uses vendor-only compatibles, properties, labels and sometimes
+obsolete binding conventions. Before adding any node, map its provider,
+GPIO polarity, supply consumer and 6.18 binding; preserve the existing
+common panel/touch definitions and avoid duplicate GPIO31/32 pinctrl states.
+The downstream P1/P2/MP device and pinctrl files are inheritance-only
+includes of the preceding revision, so the primary board-specific hardware
+port begins with the P0 layer.
+
 
 Touchscreen support
 ===================
