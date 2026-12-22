@@ -82,7 +82,11 @@ The five base board DTBs and two panel DTBOs have passed the GitHub Actions
 build job at commit 24029678a2f1c059ebd219e71f7087a298f4b195. That run
 uploaded the artifact beryllium-linux-6.18-dtbs-and-panel-overlays.
 
-The subsequent CI matrix for all ten composite DTBs is in progress and has
-not yet been recorded as successful. No dtbs_check result, overlay-application
-test, or handset boot test is recorded. The five board DTBs must remain
-experimental until those checks are completed.
+The first parallel build of the ten composite DTBs failed because Kbuild invoked
+the shared EBBG overlay target more than once concurrently, racing on the same
+DTBO dependency file. The workflow now builds the small Beryllium DTB target
+set serially (-j1) to avoid this shared-target race. The corrected run must
+still pass before composite DTB compilation can be considered validated.
+No dtbs_check result, overlay-application test, or handset boot test is
+recorded. The five board DTBs must remain experimental until those checks
+are completed.
