@@ -93,3 +93,17 @@ reserved regions must be checked. The current build is not flashable.
 
 The workflow checksum manifest now includes all ten experimental DTBs
 as well as the two upstream panel DTBs.
+
+## XBL verification follow-up
+
+The workflow already applies upstream 511c4fea3270 during configuration
+before compiling the pinned kernel snapshot. It is not a new board port.
+Run 50955338914 completed successfully for the checksum change.
+
+The new audit-xbl-reservation.py gate checks the compiled 12 DTBs for the
+2 MiB no-map reservation at 0x85d00000, and writes xbl-reservation.json.
+The next run must pass this new gate; it has not been verified here.
+This is a static check of the later-firmware layout only. It does not
+establish the actual firmware version, absence of other memory conflicts,
+or bootability. Five real board ports and Android vendor compatibility
+remain incomplete.
