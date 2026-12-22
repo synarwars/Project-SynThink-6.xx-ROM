@@ -25,3 +25,11 @@ AOSPM is an inactive project; its device configuration does not establish compat
 5. Build, then validate boot and hardware on both variants before release.
 
 Full AOSP is a multi-repository source tree. Use repo manifests for upstream sources rather than committing generated outputs or proprietary firmware. A manifest alone is not a full source mirror. No flashable release is provided.
+
+
+### Latest CI status: Linux 6.18.2 build #42
+- Build #42 passed with Clang 18; Image and the EBBG/Tianma DTBs compiled, and Module.symvers was generated.
+- Loadable-module infrastructure is enabled, but no drivers are selected as modules yet. Vendor module integration is still pending.
+- The #42 diagnostic artifact was unusually large (about 756 MB) because module staging symlinks exposed the kernel source/build tree. The workflow now removes those symlinks before artifact upload; the next run must verify the smaller artifact.
+- **Not flashable / not boot-tested.** Vendor ramdisk and ABI, board mapping, safe memory reservations, and hardware boot are not verified.
+- Build #42: https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50938116119
