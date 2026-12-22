@@ -1,50 +1,80 @@
-name: Beryllium Linux 6.18 DTB build
+name: Build Linux 6.18 Beryllium kernel and five-board DTBs
 
 on:
   push:
-    branches:
-      - kernel-6.18
+    branches: [kernel-6.18]
     paths:
-      - 'arch/arm64/boot/dts/qcom/**'
-      - 'Documentation/devicetree/bindings/**'
+      - 'arch/arm64/**'
+      - 'drivers/**'
+      - 'include/**'
+      - 'kernel/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'Kconfig'
+      - '.config'
       - '.github/workflows/beryllium-dtbs.yml'
+      - 'Documentation/devicetree/bindings/**'
   pull_request:
-    branches:
-      - kernel-6.18
+    branches: [kernel-6.18]
     paths:
-      - 'arch/arm64/boot/dts/qcom/**'
-      - 'Documentation/devicetree/bindings/**'
+      - 'arch/arm64/**'
+      - 'drivers/**'
+      - 'include/**'
+      - 'kernel/**'
+      - 'scripts/**'
+      - 'Makefile'
+      - 'Kconfig'
+      - '.config'
       - '.github/workflows/beryllium-dtbs.yml'
+      - 'Documentation/devicetree/bindings/**'
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: beryllium-dtbs-${{ github.ref }}
+  group: beryllium-linux-618-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   build:
-    name: Build five Beryllium boards and ten panel combinations
+    name: Build kernel, five boards, and ten panel combinations
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
-      - name: Checkout kernel source
+      - name: Checkout this kernel-6.18 revision
         uses: actions/checkout@v4
 
-      - name: Install device-tree build dependencies
+      - name: Restore Clang compiler cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.ccache
+          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
+          restore-keys: |
+            beryllium-618-clang18-${{ runner.os }}-
+
+      - name: Install kernel build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            bc bison flex gcc-aarch64-linux-gnu make device-tree-compiler
+            clang-18 lld-18 llvm-18 ccache \
+            gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu \
+            bc bison flex libssl-dev libelf-dev device-tree-compiler \
+            make python3 rsync
 
-      - name: Configure arm64 kernel
-        run: make ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- defconfig
-
-      - name: Verify Beryllium board revision include chain
+      - name: Configure Linux 6.18 for SDM845
         run: |
-          set -eux
+          set -euxo pipefail
+          clang-18 --version
+          ccache --version
+          mkdir -p out
+          make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
+            CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
+          grep -E '^(CONFIG_ARM64=y|CONFIG_ARCH_QCOM=y|CONFIG_MODULES=y)' out/.config || true
+
+      - name: Verify five board inheritance chains
+        run: |
+          set -euxo pipefail
           grep -F '#include "sdm845-xiaomi-beryllium-p0.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.dts
           grep -F '#include "sdm845-xiaomi-beryllium-p0.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p0-v2.1.dts
           grep -F '#include "sdm845-xiaomi-beryllium-p1.dtsi"' arch/arm64/boot/dts/qcom/sdm845-beryllium-p1-v2.1.dts
@@ -55,15 +85,26 @@ jobs:
           grep -F '#include "sdm845-xiaomi-beryllium-p1.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-p2.dtsi
           grep -F '#include "sdm845-xiaomi-beryllium-p2.dtsi"' arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-mp.dtsi
 
-      - name: Build five board DTBs, panel overlays, and combinations
+      - name: Build Linux kernel Image and modules
         run: |
-          set -eux
-          make -j1 ARCH=arm64 CROSS_COMPILE=aarch64-linux-gnu- \
+          set -euxo pipefail
+          ccache -z
+          make -j"$(nproc)" O=out ARCH=arm64 LLVM=-18 \
+            CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- Image modules
+          test -s out/arch/arm64/boot/Image
+
+      - name: Build five board DTBs and ten panel combinations
+        run: |
+          set -euxo pipefail
+          make -j1 O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
+            CROSS_COMPILE=aarch64-linux-gnu- \
             qcom/sdm845-beryllium-p0-v2.dtb \
             qcom/sdm845-beryllium-p0-v2.1.dtb \
             qcom/sdm845-beryllium-p1-v2.1.dtb \
             qcom/sdm845-beryllium-p2-v2.1.dtb \
             qcom/sdm845-beryllium-mp-v2.1.dtb \
+            qcom/sdm845-xiaomi-beryllium-ebbg.dtbo \
+            qcom/sdm845-xiaomi-beryllium-tianma.dtbo \
             qcom/sdm845-beryllium-p0-v2-ebbg.dtb \
             qcom/sdm845-beryllium-p0-v2-tianma.dtb \
             qcom/sdm845-beryllium-p0-v2.1-ebbg.dtb \
@@ -74,8 +115,7 @@ jobs:
             qcom/sdm845-beryllium-p2-v2.1-tianma.dtb \
             qcom/sdm845-beryllium-mp-v2.1-ebbg.dtb \
             qcom/sdm845-beryllium-mp-v2.1-tianma.dtb
-
-          for artifact in \
+          for file in \
             sdm845-beryllium-p0-v2.dtb \
             sdm845-beryllium-p0-v2.1.dtb \
             sdm845-beryllium-p1-v2.1.dtb \
@@ -93,16 +133,42 @@ jobs:
             sdm845-beryllium-p2-v2.1-tianma.dtb \
             sdm845-beryllium-mp-v2.1-ebbg.dtb \
             sdm845-beryllium-mp-v2.1-tianma.dtb; do
-            test -s "arch/arm64/boot/dts/qcom/$artifact"
-            ls -lh "arch/arm64/boot/dts/qcom/$artifact"
+            test -s "out/arch/arm64/boot/dts/qcom/$file"
           done
 
-      - name: Upload Beryllium DTB and DTBO artifacts
+      - name: Record build outputs and checksums
+        if: success()
+        run: |
+          set -euxo pipefail
+          mkdir -p out/audit
+          {
+            echo "Branch: $GITHUB_REF_NAME"
+            echo "Commit: $GITHUB_SHA"
+            echo "Run: $GITHUB_RUN_ID"
+            clang-18 --version
+            make -s O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' \
+              CROSS_COMPILE=aarch64-linux-gnu- kernelrelease
+          } > out/audit/build-provenance.txt
+          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo out/.config)
+          sha256sum "${files[@]}" > out/audit/SHA256SUMS
+          ccache -s > out/audit/ccache-stats.txt
+
+      - name: Save Clang compiler cache
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: ~/.ccache
+          key: beryllium-618-clang18-${{ runner.os }}-${{ github.sha }}
+
+      - name: Upload kernel and DTB test artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: beryllium-linux-6.18-five-boards-ten-panel-combinations
+          name: beryllium-linux-6.18-kernel-five-boards-ten-panel-combinations
           path: |
-            arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
-            arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
+            out/arch/arm64/boot/Image
+            out/arch/arm64/boot/dts/qcom/sdm845-beryllium-*.dtb
+            out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtbo
+            out/.config
+            out/audit/
           if-no-files-found: error
           retention-days: 14
