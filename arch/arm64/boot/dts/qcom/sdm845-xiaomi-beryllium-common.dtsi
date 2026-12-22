@@ -32,9 +32,7 @@
 / {
 	chassis-type = "handset";
 
-	/* required for bootloader to select correct board */
-	qcom,board-id = <69 0>;
-	qcom,msm-id = <QCOM_ID_SDM845 0x20001>;
+	/* Board and MSM identifiers belong in each board-specific DTS. */
 
 	aliases {
 		serial0 = &uart9;
