@@ -11,10 +11,16 @@ out = Path("out/audit/panel-power")
 out.mkdir(parents=True, exist_ok=True)
 report = ["Vendor source inventory; no electrical or boot validation."]
 for label in ("dsi_nt36672a_panel_pwr_supply", "dsi_ft8719_panel_pwr_supply"):
-    match = re.search(r"\b" + label + r":\s*" + label + r"\s*\{(.*?)\n\s*\};", source, re.S)
+    match = re.search(r"\b" + label + r":\s*" + label + r"\s*\{", source)
     if not match:
         raise SystemExit("Missing vendor supply table: " + label)
-    entries = re.findall(r"qcom,panel-supply-entry@([0-9a-f]+)\s*\{([^{}]*)\};", match.group(1))
+    depth, end = 1, match.end()
+    while end < len(source) and depth:
+        depth += (source[end] == "{") - (source[end] == "}")
+        end += 1
+    if depth:
+        raise SystemExit("Unterminated vendor supply table: " + label)
+    entries = re.findall(r"qcom,panel-supply-entry@([0-9a-f]+)\s*\{([^{}]*)\};", source[match.end():end-1])
     if len(entries) != 3:
         raise SystemExit("Unexpected supply entry count: " + label)
     report.append("[" + label + "]")
