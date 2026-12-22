@@ -292,7 +292,13 @@ jobs:
               yield node
               for child in get(dtb, '-l', node).splitlines():
                   yield from walk(dtb, node.rstrip('/') + '/' + child)
-          files = sorted(Path('out/arch/arm64/boot/dts/qcom').glob('sdm845-beryllium-*-*.dtb'))
+          base = Path('out/arch/arm64/boot/dts/qcom')
+          files = [base / f'sdm845-beryllium-{board}-{panel}.dtb'
+                   for board in ('p0-v2', 'p0-v2.1', 'p1-v2.1', 'p2-v2.1', 'mp-v2.1')
+                   for panel in ('ebbg', 'tianma')]
+          for path in files:
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f'Missing or empty panel DTB: {path}')
           if len(files) != 10:
               raise SystemExit(f'Expected ten panel DTBs, got {len(files)}')
           for dtb in files:
