@@ -1,0 +1,3 @@
+// SPDX-License-Identifier: GPL-2.0
+/* MP inherits the P2 device layer in the downstream Beryllium design. */
+#include "sdm845-xiaomi-beryllium-p2.dtsi"
