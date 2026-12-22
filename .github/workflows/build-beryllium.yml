@@ -160,6 +160,10 @@ jobs:
           scripts/config --file out/.config -e DRM_MSM -e SPI -e INPUT_TOUCHSCREEN
           # Match the two upstream panel DTS touchscreen compatibles.
           scripts/config --file out/.config -e I2C -e INPUT_TOUCHSCREEN -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
+          # Both upstream panel drivers and their matching touch drivers must be
+          # built in for early display/input; vendor module loading is unverified.
+          scripts/config --file out/.config -e BACKLIGHT_CLASS_DEVICE -e DRM_MIPI_DSI -e DRM_PANEL -e DRM_PANEL_EBBG_FT8719 -e DRM_PANEL_NOVATEK_NT36672A
+          scripts/config --file out/.config -e TOUCHSCREEN_NOVATEK_NVT_TS -e TOUCHSCREEN_EDT_FT5X06
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- olddefconfig
           grep -qx 'CONFIG_ANDROID_BINDER_IPC=y' out/.config
           grep -qx 'CONFIG_ANDROID_BINDERFS=y' out/.config
@@ -185,6 +189,12 @@ jobs:
           for opt in TOUCHSCREEN_NOVATEK_NVT_TS TOUCHSCREEN_EDT_FT5X06; do
             if ! grep -Eq "^CONFIG_${opt}=(y|m)$" out/.config; then
               echo "::error::Panel touch driver CONFIG_${opt} is neither built-in nor modular"
+              exit 1
+            fi
+          done
+          for opt in DRM_PANEL_EBBG_FT8719 DRM_PANEL_NOVATEK_NT36672A TOUCHSCREEN_NOVATEK_NVT_TS TOUCHSCREEN_EDT_FT5X06; do
+            if ! grep -qx "CONFIG_${opt}=y" out/.config; then
+              echo "::error::Early display/input driver CONFIG_${opt}=y missing"
               exit 1
             fi
           done
