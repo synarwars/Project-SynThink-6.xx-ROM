@@ -456,7 +456,7 @@ jobs:
             clang-18 --version
             cat out/audit/kernel-release.txt
           } > out/audit/build-provenance.txt
-          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/.config)
+          files=(out/arch/arm64/boot/Image out/arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-*.dtb out/arch/arm64/boot/dts/qcom/sdm845-beryllium-experimental-*.dtb out/.config)
           if test -s out/Module.symvers; then
             files+=(out/Module.symvers)
           else
