@@ -19,14 +19,14 @@ checks = {
 report = {"scope": "Source inventory, not a hardware port or boot validation",
           "boards": {}, "revisions": {}}
 for rev, terms in checks.items():
-    src = re.sub(r"/\\*.*?\\*/|//[^\\n]*", "", files[rev], flags=re.S)
+    src = re.sub(r"/\*.*?\*/|//[^\n]*", "", files[rev], flags=re.S)
     found = {term: term in src for term in terms}
     if not all(found.values()):
         raise SystemExit(f"Unexpected downstream {rev} reference: {found}")
     report["revisions"][rev] = {
         "sha256": hashlib.sha256(files[rev].encode()).hexdigest(),
         "reference_tokens": found,
-        "includes": re.findall(r'#include\\s+"([^"]+)"', src),
+        "includes": re.findall(r'#include\s+"([^"]+)"', src),
     }
 for board in ("p0-v2", "p0-v2.1", "p1-v2.1", "p2-v2.1", "mp-v2.1"):
     report["boards"][board] = {
