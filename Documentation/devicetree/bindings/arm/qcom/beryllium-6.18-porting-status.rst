@@ -66,11 +66,19 @@ include with a revision inheritance chain:
   drivers rather than assuming the five board IDs alone distinguish them.
 
 This confirms that the five 6.18 targets should not be treated as five
-unrelated board designs. The current 6.18 skeletons still need a deliberate
-mapping of the v2/v2.1 SoC differences and the inherited P0/P1/P2/MP nodes
-to current upstream SDM845 labels and bindings. Legacy nodes must not be
-copied verbatim where their downstream-only providers or properties do not
-exist in Linux 6.18.
+unrelated board designs. The 6.18 tree now mirrors the downstream device
+inheritance chain using sdm845-xiaomi-beryllium-p0.dtsi,
+sdm845-xiaomi-beryllium-p1.dtsi, sdm845-xiaomi-beryllium-p2.dtsi and
+sdm845-xiaomi-beryllium-mp.dtsi. Both P0 revisions use the P0 device layer;
+P1, P2 and MP select their corresponding inherited layer.
+
+This is a structural port only: it deliberately does not copy legacy
+downstream-only nodes or properties. The revision-specific SoC changes and
+the board-specific pinctrl/hardware nodes still need a deliberate mapping
+to current upstream SDM845 labels, bindings and drivers. The downstream
+pinctrl inheritance is also P0 -> P1 -> P2 -> MP; the 6.18 touchscreen
+GPIO31/32 states already exist in the common DTSI, so they are not duplicated
+in separate per-board pinctrl files.
 
 Touchscreen support
 ===================
