@@ -74,3 +74,22 @@ separately. The experimental trees still share upstream hardware
 descriptions; revision-specific porting, bootloader selection and
 Android vendor compatibility remain unresolved. No flashable boot
 image is produced.
+
+## Follow-up: upstream XBL reservation
+
+Runs 50954935002 and 50954906119 completed successfully. This confirms
+build execution, not boot on a physical device.
+
+The stable 6.18.63 queue contains upstream commit
+511c4fea32708a065e03503c0e4d44f48990c530 (beryllium XBL memory
+reservation). The patch describes firmware-dependent XBL placement and
+adds a 2 MiB no-map region at 0x85d00000. Reference:
+https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/stable-queue/+/d0b660b9f966006e9f4df6d9a0a61af4e2655522/releases/6.18.63/arm64-dts-qcom-sdm845-xiaomi-beryllium-extend-the-xb.patch
+
+Check the pinned source and compiled DTBs for this upstream fix before
+backporting. Do not apply a second reservation if already present, or
+assume this alone fixes boot. Firmware version and overlap with other
+reserved regions must be checked. The current build is not flashable.
+
+The workflow checksum manifest now includes all ten experimental DTBs
+as well as the two upstream panel DTBs.
