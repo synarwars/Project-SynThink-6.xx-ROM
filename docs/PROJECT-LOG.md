@@ -309,3 +309,7 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 ### Module artifact packaging follow-up
 - Commit 35f9247 packages installed modules and metadata in kernel-modules.tar.gz, excluding build/source links; the previous workflow staged modules but did not upload them. The module list now also recognizes compressed .ko files.
 - This is a test artifact, not a vendor module bundle or flashable image. CI verification is pending; no ABI compatibility is claimed.
+
+## Five-board DTB work
+
+[Board source inventory and port gates](docs/BERYLLIUM-FIVE-DTB.md) (relative to repository root): five downstream reference trees identified (P0 v2, P0 v2.1, P1 v2.1, P2 v2.1, MP v2.1). Board IDs 60, 60, 61, 62, 69 are decimal; the two P0 revisions share an ID. The existing 6.18 build still produces only two upstream panel DTBs. Porting and bootloader matching remain incomplete; do not flash.
