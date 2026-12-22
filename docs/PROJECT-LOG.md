@@ -359,3 +359,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 ## Build 85: panel audit selection fix
 
 Run 50985843064 failed in the final audit with "Expected ten panel DTBs, got 15". The glob also matched the five base board DTBs. Commit 4772826 selects the ten explicit board/panel combinations and checks each output exists and is nonempty. The five base DTBs remain included in the separate 15-output handoff count. A new CI run is required to verify the fix; no hardware boot or vendor compatibility is established.
+
+## LZ4 host tool preparation
+
+Added .github/workflows/lz4-host.yml to build upstream LZ4 v1.11.1 on the CI host, with archive SHA-256 verification. This is a separate manually dispatched workflow, not a replacement of the in-kernel LZ4 library or an Android binary. No execution result yet. Kernel API adaptation and integration into the main build remain outstanding.
+
+The DTB root-match comparison was added in da61330; build #88 was in progress when checked. Five-board hardware port and BakaSU integration remain incomplete. Do not flash experimental artifacts.
