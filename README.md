@@ -69,3 +69,8 @@ Full progress and corrections: [docs/PROJECT-LOG.md](docs/PROJECT-LOG.md).
 ## Branch integration note (2026-12-22)
 
 The project documentation and audit scripts from `main` have been ported to `kernel-6.18`. Historical build numbers and artifacts above describe the earlier `main` branch state only; they are not evidence that the current `kernel-6.18` branch has passed the same build. The current branch build and hardware integration status must be established by its own CI runs.
+
+
+## Main branch integration status
+
+The project-only files previously present on `main` have been carried into `kernel-6.18`. The former `build-beryllium.yml` functionality is consolidated into the native five-board workflow, with a manual reusable entry point at [build-beryllium.yml](.github/workflows/build-beryllium.yml). See [the integration record](docs/BRANCH-INTEGRATION-2026-12-22.md) for the exact scope and remaining validation limits. The current integrated CI run is [#70](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions/runs/50983379081); it is pending, so no successful build is claimed yet.
