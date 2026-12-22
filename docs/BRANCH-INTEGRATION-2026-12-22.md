@@ -37,3 +37,14 @@ The old import workflow is retained only as a retired guard. It deliberately can
 - The historical ramoops address is only checked for static reservation collisions; this does not establish DRAM or secure-world ownership.
 - No boot image or flashable package is claimed by this integration.
 - CI must pass on the resulting branch before the restored build configuration is considered validated.
+
+
+## Source changes made persistent
+
+The following changes from the former build-time patching steps are now committed in the kernel source rather than being applied transiently by CI:
+
+- `drivers/mfd/Kconfig`: MAX77705 selects `REGMAP_IRQ`.
+- `sdm845-xiaomi-beryllium-common.dtsi`: inherited XBL reservation is replaced by the 2 MiB no-map range at `0x85d00000`.
+- PM8998 LDO1: `regulator-boot-on` is retained at its existing 880 mV setting.
+
+The native five-board/two-panel matrix is composed by compiling the five board DTBs and two panel DTBOs, then applying each panel overlay to each board with `fdtoverlay`. The CI no longer asks Kbuild for composite DTB targets that do not exist in the source tree.
