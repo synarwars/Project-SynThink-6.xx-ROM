@@ -3,7 +3,11 @@
 Target: POCO F1 (beryllium), Android 13 or newer, Linux 6.18, NVT and FTS touch, dynamic partitions and system_ext.
 
 ## Status
-Initial source assembly, not a bootable ROM. No build or hardware validation yet.
+- Linux 6.18.2 kernel and the two upstream beryllium panel DTBs compile in GitHub Actions using the pinned source snapshot.
+- Latest verified kernel CI build: #40 (workflow run 50937048852). This is a compile/test artifact, **not a bootable ROM or flashable boot image**.
+- Current follow-up: build #41 is queued to validate the corrected compiled-DTB compatible-node audit.
+- Not yet verified: ArrowOS 13 vendor ABI/module compatibility, actual device board mapping, vendor ramdisk/boot header integration, ramoops memory reservation, and hardware boot.
+- Do not flash raw CI artifacts.
 
 ## Upstreams
 - Kernel: https://gitlab.com/sdm845-mainline/linux (select and verify 6.18 revision before building).
