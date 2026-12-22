@@ -3,7 +3,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py']
+    paths: ['.github/workflows/build-beryllium.yml', 'scripts/audit-beryllium-reference.py', 'scripts/audit-compiled-dtb-memory.py']
 permissions:
   contents: read
 jobs:
@@ -368,6 +368,8 @@ jobs:
           Path('out/audit/platform-driver-config.txt').write_text('\n'.join(report) + '\n')
           print('\n'.join(report))
           PY
+      - name: Inventory compiled DTB memory ranges
+        run: python3 project-tools/scripts/audit-compiled-dtb-memory.py
       - name: Audit boot handoff metadata
         run: |
           set -euo pipefail
