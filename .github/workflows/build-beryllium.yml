@@ -98,6 +98,21 @@ jobs:
           s = s.replace(anchor, anchor + '\n\t\txbl-mem@85d00000 {\n\t\t\treg = <0 0x85d00000 0 0x200000>;\n\t\t\tno-map;\n\t\t};', 1)
           p.write_text(s)
           PY
+          # Android common 6.18.33 reference marks PM8998 LDO1 boot-on.
+          # Keep this regulator enabled during handoff; do not change voltage.
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('arch/arm64/boot/dts/qcom/sdm845-xiaomi-beryllium-common.dtsi')
+          s = p.read_text()
+          start = s.index('vreg_l1a_0p875: ldo1 {')
+          end = s.index('};', start)
+          block = s[start:end]
+          assert 'regulator-min-microvolt = <880000>;' in block
+          assert 'regulator-max-microvolt = <880000>;' in block
+          assert 'regulator-boot-on;' not in block
+          block += '\tregulator-boot-on;\n\t\t'
+          p.write_text(s[:start] + block + s[end:])
+          PY
           # Preserve the working #52 baseline. allnoconfig disabled a
           # prerequisite of PSTORE_RAM in #53, failing before compilation.
           make O=out ARCH=arm64 LLVM=-18 CC='ccache clang-18' CROSS_COMPILE=aarch64-linux-gnu- sdm845.config
