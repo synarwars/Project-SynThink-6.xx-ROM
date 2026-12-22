@@ -17,7 +17,7 @@ def source(path):
     result = []
     for line in lines:
         stripped = line.strip()
-        if depth == 1 and re.match(r'(model|qcom,board-id|qcom,msm-id)\\s*=', stripped):
+        if depth == 1 and re.match(r'(model|qcom,board-id|qcom,msm-id)\s*=', stripped):
             continue
         result.append(line)
         depth += line.count("{") - line.count("}")
