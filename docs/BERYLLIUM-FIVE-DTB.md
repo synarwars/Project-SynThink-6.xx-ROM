@@ -1,0 +1,24 @@
+# Beryllium five-board DTB port inventory
+
+Status: source inventory only; five Linux 6.18 DTBs are NOT yet ported or validated. Do not flash.
+
+Reference: https://github.com/Kaiyaa77Ar/kernel_419_xiaomi_beryllium/tree/HEAD/arch/arm64/boot/dts/xiaomi/beryllium
+
+| Vendor source | qcom,board-id | SoC include |
+|---|---|---|
+| beryllium-p0-v2.dts | <60 0> | sdm845-v2.dtsi |
+| beryllium-p0-v2.1.dts | <60 0> | sdm845-v2.1.dtsi |
+| beryllium-p1-v2.1.dts | <61 0> | sdm845-v2.1.dtsi |
+| beryllium-p2-v2.1.dts | <62 0> | sdm845-v2.1.dtsi |
+| beryllium-mp-v2.1.dts | <69 0> | sdm845-v2.1.dtsi |
+
+IDs above are decimal, as written in the reference. P0 v2 and P0 v2.1 share the board ID; do not collapse them or select by board ID alone. The reference root files include revision-specific pinctrl and board dtsi, display and audio files. They cannot be copied directly into 6.18: vendor downstream bindings and upstream 6.18 drivers differ.
+
+Current 6.18 build has only upstream EBBG and Tianma trees; both have board-id <69 0>. They are panel variants, not the five vendor trees.
+
+## Port gates
+1. Compare the five reference trees and transitive includes against 6.18 bindings, including SoC revision, pinctrl, regulators, clocks, interconnect, storage, display, touch and remoteproc.
+2. Establish the bootloader's complete matching tuple (including msm-id and any revision/PMIC fields), not just board-id.
+3. Port each board's actual differences into 6.18 DTS/DTSI using supported bindings; do not clone one tree and change IDs.
+4. Compile all five, inspect resolved properties and reserved memory, and check for duplicate or ambiguous selection. Preserve panel distinctions where required.
+5. Verify bootloader packaging/selection and vendor compatibility before physical boot testing. No flashable output until these gates pass.
