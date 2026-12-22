@@ -1,0 +1,11 @@
+name: Build Beryllium Linux 6.18 (full project pipeline)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/beryllium-dtbs.yml
