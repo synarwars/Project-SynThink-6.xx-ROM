@@ -248,3 +248,10 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - A new CI run is required to validate the restored workflow and artifact size. No result is claimed yet.
 - Follow-up audit: EBBG DTS uses `focaltech,ft8719`; current config requests `TOUCHSCREEN_EDT_FT5X06`. This is not an established driver match and must be resolved by inspecting actual source Kconfig/driver compatibles before any Android/vendor integration.
 - No boot image packaging, vendor ABI match, safe ramoops reservation, board-ID mapping, or hardware boot is confirmed.
+
+
+## 6.18 touchscreen driver compatibility audit
+- Inspected the exact `kernel-6.18` branch source, not just upstream names. `edt-ft5x06.c` contains the OF match `focaltech,ft8719`; Kconfig symbol `TOUCHSCREEN_EDT_FT5X06` is wired to that driver in the touchscreen Makefile. Therefore the EBBG FocalTech node is matched by the selected EDT driver; the earlier concern that this was a mismatch is corrected.
+- Inspected `novatek-nvt-ts.c`: it contains OF match `novatek,nt36672a-ts`, matching the Tianma DTB touchscreen node. `TOUCHSCREEN_NOVATEK_NVT_TS` is the requested driver symbol.
+- This confirms source-level OF match coverage only. It does not establish firmware availability, GPIO/IRQ correctness on a specific board, input behavior, vendor ABI, or hardware operation.
+- Build #52 (run 50943622875) was in progress at last check after checkout/cache restore; final build and artifact size still pending.
