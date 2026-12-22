@@ -313,3 +313,9 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 ## Five-board DTB work
 
 [Board source inventory and port gates](docs/BERYLLIUM-FIVE-DTB.md) (relative to repository root): five downstream reference trees identified (P0 v2, P0 v2.1, P1 v2.1, P2 v2.1, MP v2.1). Board IDs 60, 60, 61, 62, 69 are decimal; the two P0 revisions share an ID. The existing 6.18 build still produces only two upstream panel DTBs. Porting and bootloader matching remain incomplete; do not flash.
+
+## DTB follow-up: XBL reservation
+
+- Builds #54 and #55 completed successfully; #56 failed at module staging. These results do not establish bootability.
+- Workflow commit d441956 backports the upstream Beryllium XBL reservation change (upstream 511c4fea3270) for testing: replace the inherited XBL region with a 2 MiB no-map region at 0x85d00000. This is firmware-dependent, not a substitute for five board ports. Source: https://kernel.googlesource.com/pub/scm/linux/kernel/git/stable/stable-queue/+/d0b660b9f966006e9f4df6d9a0a61af4e2655522/releases/6.18.63/arm64-dts-qcom-sdm845-xiaomi-beryllium-extend-the-xb.patch
+- Runs #57 and #58 are testing this change; inspect their results before treating it as verified. Five board DTBs remain incomplete; current build still targets the two upstream panel trees. No flashable image.
