@@ -1,5 +1,34 @@
 # Project SynThink 6.xx ROM
 
+Linux 6.18 kernel development for Xiaomi POCO F1 (beryllium), based on [SDM845 mainline Linux](https://gitlab.com/sdm845-mainline/linux). Android 13 / ArrowOS 13 compatibility is under development, not verified.
+
+## Supported hardware
+
+- Xiaomi POCO F1 (beryllium): experimental board and panel work.
+- Five board revisions are tracked; the upstream EBBG and Tianma panel trees alone do not establish full board support.
+
+## Getting started
+
+- [Kernel branch](https://github.com/synarwars/Project-SynThink-6.xx-ROM/tree/kernel-6.18)
+- [Build workflows](https://github.com/synarwars/Project-SynThink-6.xx-ROM/actions)
+- [Five-board DTB inventory](docs/BERYLLIUM-FIVE-DTB.md)
+- [Project log](docs/PROJECT-LOG.md)
+- [Third-party notices](THIRD_PARTY_NOTICES.md)
+
+## Development status
+
+See the kernel branch for current build configuration and experimental DTB outputs. BakaSU and LZ4 1.11.1 integration are not verified. No claim of bootability or vendor compatibility is made. Do not flash raw CI artifacts.
+
+## Upstream and licensing
+
+The Linux kernel is distributed under its upstream license; see [COPYING](COPYING) and [LICENSES](LICENSES). Preserve upstream notices and consult [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+---
+
+## Historical build notes
+
+# Project SynThink 6.xx ROM
+
 Target: POCO F1 (beryllium), Android 13 / ArrowOS 13 compatibility investigation, Linux 6.18.2.
 
 ## Current verified state
