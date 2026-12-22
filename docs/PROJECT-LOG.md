@@ -301,3 +301,7 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - Commit `2c4115d94fb9b93fe12ef50dad93f330c5131e71` changes workflow order: run `allnoconfig`, enable MODULES/MODULE_UNLOAD in the base config, then merge `sdm845.config`. The touch-driver check now accepts `=y` or `=m`, while platform transport dependencies remain required built-in.
 - This is a CI configuration correction, not yet a verified build result. The workflow is configured to run from the push; inspect its run for module selections, actual `.ko` output and compilation result. Do not assume module ABI compatibility from successful module compilation.
 - `CONFIG_MODVERSIONS`, module signing, vendor module packaging, and boot integration remain intentionally unresolved until the actual ArrowOS 13 vendor module ABI, symbol CRC expectations and signing policy are established. No Android boot image or flashable package is produced by this change.
+
+### Follow-up: build #53 failed before compilation
+- Run 50945351892 failed at the CONFIG_PSTORE_RAM=y check during Configure. The allnoconfig baseline changed more than module support; the precise missing dependency has not been established.
+- Workflow commits eae74dc and 6b0bd30 restore the #52 sdm845.config baseline and reapply the fragment's explicit =m requests after enabling MODULES, before final olddefconfig. This is a new CI test, not a verified fix. Check the resolved config, module list and build result. No vendor ABI or boot compatibility is established.
