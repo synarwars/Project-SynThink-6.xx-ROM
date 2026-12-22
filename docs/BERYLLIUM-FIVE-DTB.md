@@ -210,3 +210,15 @@ This does not establish that their effective hardware descriptions are
 identical: SoC includes and other dependencies must still be compared.
 The audit does not preprocess DTS or implement a hardware port. The next
 CI run must verify this change. All experimental DTBs remain non-flashable.
+
+## Touchscreen pinctrl port (experimental)
+
+The generator now translates the four shared vendor P0 touchscreen pin states
+into flat upstream pinctrl states for all five board roots and both panel
+variants. The vendor P1/P2/MP pinctrl include chain inherits P0. GPIO31 is
+input-enabled in active and suspend; GPIO32 retains the vendor active-high
+and suspend-low settings. This is a limited source adaptation, not a full
+board port. Other vendor pinctrl groups and device bindings remain unported.
+The generator checks the pinned vendor values before emitting the states.
+CI must compile and validate the result; hardware boot is untested. Do not
+flash these experimental DTBs.
