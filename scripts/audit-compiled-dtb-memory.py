@@ -50,7 +50,14 @@ for dtb in files:
         for y in regions[i+1:]:
             if max(int(x["start"], 16), int(y["start"], 16)) < min(int(x["end_exclusive"], 16), int(y["end_exclusive"], 16)):
                 overlaps.append([x["node"], y["node"]])
-    report["trees"][dtb.name] = {"root": root, "reserved_memory": regions,
+    # Check the XBL range against every other static reservation. Report
+    # overlaps rather than assuming all overlapping reservations are invalid.
+    xbl_start, xbl_end = 0x85d00000, 0x85f00000
+    xbl_conflicts = [r["node"] for r in regions
+                     if r["node"] != "xbl-mem@85d00000"
+                     and max(xbl_start, int(r["start"], 16)) < min(xbl_end, int(r["end_exclusive"], 16))]
+    report["trees"][dtb.name] = {"xbl_static_overlap_candidates": xbl_conflicts,
+                                  "root": root, "reserved_memory": regions,
                                   "overlapping_ranges": overlaps,
                                   "reserved_memory_cells": {"address": ac, "size": sc}}
 out = Path("out/audit/compiled-dtb-memory.json")
