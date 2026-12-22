@@ -198,3 +198,15 @@ compatible strings from each root, and uses the vendor model in the
 experimental output label. It retains upstream compatible strings for
 upstream driver matching. This does not port board hardware. The next
 build must verify the generator change. All candidates remain non-flashable.
+
+## Board source inheritance follow-up
+
+The reference audit now resolves the board and pinctrl include chains in
+source order and records them in vendor-reference.json. The pinned P1,
+P2 and MP board and pinctrl files inherit the preceding board; the
+inspected files contain no additional board overrides. P0 v2 and v2.1
+share those board files but use different SoC revision includes.
+This does not establish that their effective hardware descriptions are
+identical: SoC includes and other dependencies must still be compared.
+The audit does not preprocess DTS or implement a hardware port. The next
+CI run must verify this change. All experimental DTBs remain non-flashable.
