@@ -58,6 +58,32 @@ def walk(start):
             "unresolved_in_reference_subset": sorted(unresolved)}
 report["include_closure"] = {name: walk(name) for name in names}
 
+# Compare root declarations without treating identical board IDs as identical hardware.
+# This is source-level evidence only: no preprocessor or binding validation.
+def root_properties(path):
+    text = path.read_text()
+    result = {}
+    for prop in ("model", "compatible", "qcom,board-id", "qcom,msm-id", "qcom,pmic-id"):
+        match = re.search(r"(?m)^\\s*" + re.escape(prop) + r"\\s*=\\s*([^;]+);", text)
+        result[prop] = match.group(1).strip() if match else None
+    return result
+
+report["root_properties"] = {name: root_properties(boards / name) for name in names}
+report["shared_board_ids"] = {}
+for name in names:
+    key = str(report["root_properties"][name]["qcom,board-id"])
+    report["shared_board_ids"].setdefault(key, []).append(name)
+report["shared_board_ids"] = {key: group for key, group in report["shared_board_ids"].items() if len(group) > 1}
+report["selection_warning"] = (
+    "Root properties are not the complete bootloader match tuple. "
+    "Do not select by board-id alone; inspect inherited properties and bootloader behavior."
+)
+# P0 v2 and v2.1 share board files but differ in the SoC revision include.
+report["p0_revision_comparison"] = {
+    "v2_only_includes": sorted(set(report[names[0]]["direct_includes"]) - set(report[names[1]]["direct_includes"])),
+    "v2_1_only_includes": sorted(set(report[names[1]]["direct_includes"]) - set(report[names[0]]["direct_includes"])),
+}
+
 out = Path("out/audit/vendor-reference.json")
 out.parent.mkdir(parents=True, exist_ok=True)
 out.write_text(json.dumps(report, indent=2) + "\n")
