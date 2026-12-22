@@ -185,3 +185,8 @@ Device: Xiaomi POCO F1 / beryllium. ROM: ArrowOS Android 13 (June–December bui
 - The previous audit used TOUCHSCREEN rather than INPUT_TOUCHSCREEN. Commit deb428f explicitly requests INPUT_TOUCHSCREEN, TOUCHSCREEN_NOVATEK_NVT_TS and TOUCHSCREEN_EDT_FT5X06 and checks the resolved values.
 - Upstream driver match tables contain novatek,nt36672a-ts (Tianma) and focaltech,ft8719 (EBBG), as used by the two upstream DTS files. Matching compatible strings do not prove hardware operation or vendor compatibility.
 - Verify the next CI run. Five-board mapping, vendor ABI, firmware, boot image and hardware boot remain unverified. Do not flash test artifacts.
+
+## 6.18: build 36 and compiled input/display audit
+- Run 50935203059 (#36) succeeded. Resolved config has INPUT_TOUCHSCREEN, TOUCHSCREEN_NOVATEK_NVT_TS and TOUCHSCREEN_EDT_FT5X06 built in. Artifact 17496460965 contains test outputs only, not a flashable image.
+- Commits a4574e2 and c249ade add a compiled DTB audit of panel, touch and related compatible strings and node status, with per-DTB reports under out/audit/input-display. This is informational; node status alone does not establish driver binding or hardware operation.
+- Next: verify the new workflow run and inspect the reports. Two upstream panel DTBs remain distinct from the five unverified vendor board variants. Vendor ABI, memory map, boot image integration and hardware boot remain unverified. Do not flash test outputs.
